@@ -265,6 +265,179 @@ td.num, th.num { text-align: right; }
 .ag.info { font-family: var(--f-mono); }
 #modal { z-index: 55; }
 @media (max-width: 760px) { .ficha .cols, .ficha .perm { grid-template-columns: minmax(0, 1fr); } .ficha .conn { grid-template-columns: minmax(0, 1fr); } }
+/* Celular del cliente (simulado) sobre el grafo */
+.phone { --p-bg: #ffffff; --p-fg: #16151a; --p-mut: #6b6878; --p-line: #e6e4ec; --p-soft: #f4f3f7; --p-ok: #0f7a3a; --p-acc: #5b3fd6;
+  position: absolute; right: 14px; bottom: 84px; width: 272px; height: min(580px, calc(100% - 170px)); min-height: 360px; border-radius: 38px; background: #0d0c10; padding: 9px; box-shadow: 0 0 0 1.5px #3a3844, 0 18px 50px rgb(0 0 0 / 0.55); z-index: 3; }
+.ph-screen { height: 100%; border-radius: 30px; background: var(--p-bg); color: var(--p-fg); display: flex; flex-direction: column; overflow: hidden; font-family: var(--f-body); }
+.ph-status { display: flex; align-items: center; justify-content: space-between; padding: 9px 18px 4px; font-size: 12px; font-weight: 600; position: relative; }
+.ph-notch { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: 86px; height: 22px; border-radius: 12px; background: #0d0c10; }
+.ph-status svg { height: 10px; width: auto; display: inline-block; margin-left: 3px; }
+.ph-head { display: flex; align-items: center; gap: 8px; padding: 8px 14px 10px; border-bottom: 1px solid var(--p-line); }
+.ph-logo { width: 22px; height: 22px; border-radius: 5px; background: #1d1c22; display: grid; place-items: center; color: #fff; font: 700 10px var(--f-display); }
+.ph-head b { font-family: var(--f-display); font-size: 14px; letter-spacing: 0.02em; }
+.ph-plan { font: 600 9.5px var(--f-mono); background: #16151a; color: #fff; border-radius: 999px; padding: 2px 6px; text-transform: uppercase; }
+.ph-head button { margin-left: auto; background: none; border: 0; font-size: 20px; line-height: 1; padding: 0 4px; cursor: pointer; color: var(--p-fg); }
+.ph-body { flex: 1; overflow: auto; padding: 12px 14px; display: grid; gap: 10px; align-content: start; font-size: 12.5px; scrollbar-width: thin; }
+.ph-k { font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-mut); }
+.ph-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.ph-mono { font-family: var(--f-mono); font-size: 11.5px; }
+.ph-demo { font: 600 10px var(--f-mono); color: var(--p-ok); letter-spacing: 0.06em; }
+.ph-hello { font-family: var(--f-display); font-size: 18px; font-weight: 700; line-height: 1.15; }
+.ph-sub { color: var(--p-mut); font-size: 11px; }
+.ph-amt { font: 600 25px var(--f-mono); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ph-amt small { font-size: 11px; color: var(--p-mut); margin-left: 4px; }
+.ph-bar { height: 5px; border-radius: 3px; background: var(--p-line); overflow: hidden; }
+.ph-bar i { display: block; height: 100%; background: var(--p-ok); border-radius: 3px; transition: width .4s; }
+.ph-hr { border: 0; border-top: 1px solid var(--p-line); margin: 2px 0; width: 100%; }
+.ph-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ph-steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 9px; align-items: center; }
+.ph-steps .dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 500 10px var(--f-mono); color: var(--p-mut); border: 1.5px solid var(--p-line); }
+.ph-steps [data-s="done"] .dot { background: #dff3e6; border-color: #dff3e6; color: var(--p-ok); font-size: 13px; }
+.ph-steps [data-s="cur"] .dot { border-color: var(--p-ok); color: var(--p-ok); box-shadow: 0 0 0 3px #dff3e6; }
+.ph-steps [data-s="block"] .dot { border-color: #c93434; color: #c93434; }
+.ph-steps [data-s="pend"] { opacity: 0.7; }
+.ph-steps .t { font-weight: 500; font-size: 12.5px; }
+.ph-steps .s { color: var(--p-mut); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-card { border: 1px solid var(--p-line); border-radius: 12px; padding: 10px; display: grid; gap: 6px; background: var(--p-bg); }
+.ph-card.soft { background: var(--p-soft); border-color: transparent; }
+.ph-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 10px; font-size: 11.5px; }
+.ph-kv dt { color: var(--p-mut); }
+.ph-kv dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ph-tl { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 7px; border-left: 2px solid var(--p-line); }
+.ph-tl li { padding-left: 10px; position: relative; font-size: 11.5px; display: flex; justify-content: space-between; gap: 8px; }
+.ph-tl li::before { content: ""; position: absolute; left: -6px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--p-line); }
+.ph-tl li.on::before { background: var(--p-ok); }
+.ph-tl time { color: var(--p-mut); font-family: var(--f-mono); font-size: 10.5px; white-space: nowrap; }
+.ph-btn { border: 0; border-radius: 12px; background: #16151a; color: #fff; font-weight: 600; padding: 11px; cursor: pointer; font-size: 13px; }
+.ph-btn:disabled { opacity: 0.5; cursor: default; }
+.ph-btn.ghost { background: var(--p-soft); color: var(--p-fg); }
+.ph-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--p-line); padding: 6px 6px 14px; gap: 2px; }
+.ph-tabs button { background: none; border: 0; border-radius: 10px; padding: 5px 2px; font-size: 9.5px; line-height: 1.15; color: var(--p-mut); cursor: pointer; display: grid; justify-items: center; gap: 3px; }
+.ph-tabs button svg { width: 17px; height: 17px; }
+.ph-tabs button[aria-pressed="true"] { color: var(--p-fg); background: var(--p-soft); font-weight: 600; }
+.ph-pill { position: absolute; right: 14px; bottom: 84px; z-index: 3; border-radius: 999px; border: 1px solid var(--line); background: #ffffff; color: #16151a; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; box-shadow: 0 6px 20px rgb(0 0 0 / 0.4); }
+.ph-pill span { font-family: var(--f-mono); font-weight: 500; color: #0f7a3a; }
+@media (max-width: 760px) { .phone { right: 8px; bottom: 8px; width: 240px; height: calc(100% - 16px); min-height: 0; } .ph-pill { bottom: 10px; right: 8px; } }
+
+/* Tablero "Mi empresa" (claro, como la app del cliente) */
+#emp .box { --e-bg: #f5f5f8; --e-card: #ffffff; --e-fg: #191919; --e-mut: #666666; --e-line: #e3e2ea;
+  --s-open: #257de0; --s-proc: #f2a600; --s-done: #008a17; --s-hold: #ec4647;
+  width: min(1180px, 100%); background: var(--e-bg); color: var(--e-fg); border-color: transparent; }
+#emp .box > header { border-bottom: 1px solid var(--e-line); background: var(--e-card); border-radius: 10px 10px 0 0; align-items: center; }
+#emp .eyebrow { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: #2a63b8; font-weight: 600; }
+#emp h3 { font-size: 21px; color: var(--e-fg); }
+#emp .hdr-r { display: flex; gap: 10px; align-items: center; }
+#emp .live { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #dcf3e2; color: #0b5d1d; white-space: nowrap; }
+#emp .x { background: none; border: 0; font-size: 22px; line-height: 1; cursor: pointer; color: var(--e-fg); padding: 2px 6px; }
+#emp .body { gap: 14px; padding: 16px; }
+.e-grid { display: grid; gap: 12px; }
+.e-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.e-tile { border-radius: 12px; padding: 14px 16px; background: var(--e-card); border: 1px solid var(--e-line); display: grid; gap: 4px; }
+.e-tile .k { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #3d3c44; }
+.e-tile .v { font: 600 27px var(--f-display); font-variant-numeric: tabular-nums; }
+.e-tile .s { font-size: 12px; color: var(--e-mut); }
+.e-tile.hold { background: #fde6e6; border-color: #f6caca; }
+.e-tile.proc { background: #fdf3cf; border-color: #f2e3a6; }
+.e-tile.ok { background: #dcf3e2; border-color: #bfe6ca; }
+.e-h { font: 600 14px var(--f-body); margin: 4px 0 -2px; }
+.e-people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.e-person { border-radius: 12px; padding: 14px; border: 1px solid var(--e-line); display: grid; gap: 12px; }
+.e-person:nth-child(1) { background: #e6f0fc; } .e-person:nth-child(2) { background: #eeecfa; } .e-person:nth-child(3) { background: #f7efe4; }
+.e-person .top { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.e-av { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 1px solid var(--e-line); display: grid; place-items: center; font-weight: 600; color: #2a63b8; }
+.e-person .n { font: 600 15px var(--f-display); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-person .r { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #3d3c44; }
+.e-person .a { font-size: 12px; color: var(--e-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-rank { font: 600 10.5px var(--f-mono); background: #191919; color: #fff; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.e-mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.e-mini div { background: #fff; border: 1px solid var(--e-line); border-radius: 8px; padding: 6px 4px; text-align: center; display: grid; gap: 2px; }
+.e-mini i { display: block; width: 20px; height: 3px; border-radius: 2px; margin: 0 auto 2px; }
+.e-mini b { font: 600 15px var(--f-mono); }
+.e-mini span { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.04em; color: #3d3c44; }
+.e-charts { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+.e-charts2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.e-card { background: var(--e-card); border: 1px solid var(--e-line); border-radius: 12px; padding: 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.e-card h4 { margin: 0; font: 600 16px var(--f-display); }
+.e-card .sub { font-size: 12px; color: var(--e-mut); }
+.e-card svg { width: 100%; height: auto; display: block; overflow: visible; }
+.e-card svg text { font-family: var(--f-body); fill: var(--e-mut); }
+.e-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: 12px; color: var(--e-fg); }
+.e-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.e-legend.col { flex-direction: column; justify-content: center; gap: 8px; }
+.e-legend b { font-family: var(--f-mono); font-weight: 500; margin-left: 4px; }
+.e-donut { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 16px; align-items: center; }
+.e-tablebtn { justify-self: start; }
+#emp table { font-size: 12px; color: var(--e-fg); }
+#emp th { color: var(--e-mut); }
+#emp th, #emp td { border-bottom-color: var(--e-line); }
+.e-st { display: inline-flex; align-items: center; gap: 5px; }
+.e-st i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+#emp .btn { background: #fff; border-color: var(--e-line); color: var(--e-fg); }
+#emp .note { color: var(--e-mut); }
+.dtip { position: fixed; z-index: 70; pointer-events: none; background: #191919; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 6px; max-width: 260px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.3); }
+[data-tip] { cursor: default; }
+@media (max-width: 900px) { .e-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .e-people, .e-charts, .e-charts2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .e-donut { grid-template-columns: minmax(0, 1fr); } }
+
+/* Agenda de pedidos y entregas */
+#agenda .box { --e-bg: #ffffff; --e-card: #ffffff; --e-fg: #191919; --e-mut: #666666; --e-line: #e3e2ea; width: min(1180px, 100%); background: var(--e-bg); color: var(--e-fg); border-color: transparent; }
+#agenda .box > header { border-bottom: 1px solid var(--e-line); align-items: center; }
+#agenda .eyebrow { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--e-mut); }
+#agenda h3 { color: var(--e-fg); font-size: 19px; }
+#agenda .x { background: none; border: 0; font-size: 22px; line-height: 1; cursor: pointer; color: var(--e-fg); padding: 2px 6px; }
+#agenda .hdr-r { display: flex; gap: 10px; align-items: center; }
+#agenda .body { gap: 14px; padding: 14px 16px; }
+.a-months { display: flex; align-items: center; gap: 2px; overflow-x: auto; }
+.a-months button { background: none; border: 0; border-radius: 8px; padding: 6px 10px; font: 600 12.5px var(--f-body); color: #2b2a33; cursor: pointer; }
+.a-months button[aria-pressed="true"] { background: #191919; color: #fff; }
+.a-months .yr { margin-left: auto; border: 1px solid var(--e-line); border-radius: 999px; padding: 5px 14px; font: 600 12.5px var(--f-body); }
+.a-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.a-tile { border: 1px solid var(--e-line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.a-tile .k { font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--e-mut); }
+.a-tile .v { font: 600 30px var(--f-mono); line-height: 1.1; }
+.a-tile .v.t { font: 600 19px var(--f-display); padding-top: 6px; }
+.a-tile .l { font-weight: 600; font-size: 13px; }
+.a-tile .s { font-size: 12px; color: var(--e-mut); }
+.a-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.a-filters button { border: 1px solid var(--e-line); background: #fff; color: #191919; border-radius: 999px; padding: 6px 14px; font-size: 12.5px; cursor: pointer; }
+.a-filters button[aria-pressed="true"] { background: #191919; color: #fff; border-color: #191919; }
+.a-search { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--e-line); border-radius: 999px; padding: 6px 14px; }
+.a-search input { border: 0; outline: 0; flex: 1; font-size: 13px; background: none; color: #191919; min-width: 0; }
+.a-search:focus-within { border-color: #6a4ce2; }
+.a-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: #3d3c44; align-items: center; }
+.a-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.a-legend .r { margin-left: auto; color: var(--e-mut); }
+.a-bar { background: #111014; color: #fff; border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.a-bar span { font-weight: 500; font-size: 12.5px; }
+.a-grid-wrap { overflow-x: auto; border: 1px solid var(--e-line); border-radius: 8px; }
+.a-grid { display: grid; grid-template-columns: 150px repeat(12, minmax(84px, 1fr)); min-width: 1150px; }
+.a-grid > div { border-right: 1px solid var(--e-line); border-bottom: 1px solid var(--e-line); padding: 6px; min-width: 0; }
+.a-grid .h { font-size: 11px; font-weight: 600; text-align: center; background: #fafafb; color: #191919; }
+.a-grid .h small { display: block; font-weight: 400; color: var(--e-mut); font-size: 10px; }
+.a-grid .h.sel { background: #efeafd; }
+.a-grid .c.sel { background: #faf8ff; }
+.a-grid .rh { font-size: 11px; display: grid; align-content: start; gap: 2px; }
+.a-grid .rh b { font-size: 12px; }
+.a-grid .rh .n { font-family: var(--f-mono); color: #6a4ce2; font-size: 11px; }
+.a-grid .rh span { color: var(--e-mut); font-size: 10px; }
+.a-cell { display: grid; gap: 1px; border: 1px solid var(--e-line); border-radius: 6px; padding: 5px 6px; font-size: 9.5px; background: #fff; position: relative; transition: opacity .2s; text-align: left; width: 100%; color: #191919; cursor: pointer; }
+.a-cell:hover { border-color: #6a4ce2; }
+.a-cell b { font-size: 10px; }
+.a-cell .m { color: var(--e-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a-cell .d { position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; }
+.a-cell.live { border-color: #6a4ce2; box-shadow: 0 0 0 2px #e4dcfd; }
+.a-cell.dim { opacity: 0.18; }
+.a-chip { justify-self: start; margin-top: 3px; font: 600 8.5px var(--f-mono); padding: 1px 5px; border-radius: 3px; text-transform: uppercase; }
+.a-chip.pag { background: #dcf3e2; color: #0b5d1d; } .a-chip.tra { background: #fdf0cc; color: #7a5200; } .a-chip.adu { background: #fde2e2; color: #9b1c1c; } .a-chip.com { background: #e3efe7; color: #1f5e33; }
+.a-flow { display: grid; gap: 3px; padding-top: 4px; }
+.a-flow i { display: block; height: 3px; border-radius: 2px; }
+.a-flow small { font-size: 9.5px; color: var(--e-mut); }
+@media (max-width: 900px) { .a-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* El celular reemplaza el panel derecho: el grafo ocupa todo el ancho */
+.main { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) !important; }
+@media (max-width: 760px) { .graph { height: 78vh !important; } }
+
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 
@@ -388,9 +561,23 @@ td.num, th.num { text-align: right; }
           <button class="btn small icon" id="z-full" type="button" aria-pressed="false" aria-label="Pantalla completa (tecla F)" title="Pantalla completa (tecla F)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path class="ex" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><path class="co" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4" hidden/></svg></button>
         </div>
       </div>
+      <aside class="phone" id="phone" aria-label="App de Liverpool en PAY MEX (simulación)">
+        <div class="ph-screen">
+          <div class="ph-status"><span>09:41</span><i class="ph-notch" aria-hidden="true"></i><span aria-hidden="true"><svg viewBox="0 0 18 10"><rect x="0" y="7" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="5" y="5" width="3" height="5" rx="0.6" fill="currentColor"/><rect x="10" y="2.5" width="3" height="7.5" rx="0.6" fill="currentColor"/><rect x="15" y="0" width="3" height="10" rx="0.6" fill="currentColor"/></svg><svg viewBox="0 0 14 10"><path d="M1 3.5a9 9 0 0 1 12 0M3.2 5.8a6 6 0 0 1 7.6 0M5.4 8a3 3 0 0 1 3.2 0" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><svg viewBox="0 0 22 10"><rect x="0.5" y="0.5" width="18" height="9" rx="2.5" stroke="currentColor" fill="none"/><rect x="2" y="2" width="13" height="6" rx="1.5" fill="currentColor"/><rect x="19.8" y="3.2" width="1.6" height="3.6" rx="0.8" fill="currentColor"/></svg></span></div>
+          <div class="ph-head"><span class="ph-logo" aria-hidden="true">PM</span><b>PAY MEX</b><span class="ph-plan" id="ph-plan">Premium</span><button type="button" id="ph-min" aria-label="Minimizar celular" title="Minimizar">–</button></div>
+          <div class="ph-body" id="ph-body"></div>
+          <nav class="ph-tabs" aria-label="Secciones de la app">
+            <button type="button" data-ph="pedido" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 2 17 5.5v9L10 18l-7-3.5v-9L10 2Z"/><path d="M3 5.5 10 9l7-3.5M10 9v9"/></svg>Mi pedido</button>
+            <button type="button" data-ph="agenda" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3M6.5 11h1.5M9.5 11H11M12.5 11H14M6.5 14h1.5M9.5 14H11"/></svg>Agenda de pedidos y entregas</button>
+            <button type="button" data-ph="empresa" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17V5l6-2v14M9 7l8 2.5V17M2 17h16M5.5 7.5v.5M5.5 10.5v.5M5.5 13.5v.5M12 11.5v.5M14.5 12.5v.5"/></svg>Mi empresa</button>
+            <button type="button" data-ph="pagar" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 6V4.5A1.5 1.5 0 0 0 13.5 3h-9A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 15.5 6H4.5"/><path d="M13 11.5h1.5"/></svg>Pagar</button>
+          </nav>
+        </div>
+      </aside>
+      <button type="button" class="ph-pill" id="ph-pill" hidden aria-label="Abrir celular">PAY MEX <span id="ph-pill-n">0/8</span></button>
     </section>
 
-    <section class="panel right" aria-label="Detalle">
+    <section class="panel right" aria-label="Detalle" hidden>
       <div class="tabs" role="tablist" aria-label="Vistas de detalle">
         <button type="button" role="tab" id="t-log" aria-selected="true" aria-controls="p-log" tabindex="0" data-tab="log">Bitácora</button>
         <button type="button" role="tab" id="t-docs" aria-selected="false" aria-controls="p-docs" tabindex="-1" data-tab="docs">Expediente<span class="n" id="n-docs">0</span></button>
@@ -421,6 +608,19 @@ td.num, th.num { text-align: right; }
   <div class="box">
     <header><div><h3 id="i-title"></h3><div id="i-sub" class="hint"></div></div><button class="btn small" id="i-close" type="button">Cerrar</button></header>
     <div class="body" id="i-body"></div>
+  </div>
+</div>
+<div class="modal" id="emp" hidden role="dialog" aria-modal="true" aria-labelledby="e-title">
+  <div class="box">
+    <header><div><div class="eyebrow">Mi empresa · Importaciones PAY MEX</div><h3 id="e-title">Operaciones Internacionales · Flujo de Despacho</h3></div><div class="hdr-r"><span class="live" id="e-live"></span><button type="button" class="x" data-close="emp" aria-label="Cerrar">✕</button></div></header>
+    <div class="body" id="e-body"></div>
+  </div>
+</div>
+
+<div class="modal" id="agenda" hidden role="dialog" aria-modal="true" aria-labelledby="a-title">
+  <div class="box">
+    <header><div style="display:flex;gap:12px;align-items:center"><span class="e-av" id="a-av">LV</span><div><div class="eyebrow">Operaciones de importación</div><h3 id="a-title">PAY MEX · Liverpool</h3><div class="sub" style="font-size:12px;color:var(--e-mut)">Plataforma de importación de playeras</div></div></div><div class="hdr-r"><span class="ph-plan" id="a-plan"></span><button type="button" class="x" data-close="agenda" aria-label="Cerrar">✕</button></div></header>
+    <div class="body" id="a-body"></div>
   </div>
 </div>
 
@@ -756,8 +956,9 @@ function fitView(instant) {
   const toolsH = $(".gtools").offsetHeight; $(".graph").style.setProperty("--cap-top", toolsH + 18 + "px");
   const capH = innerWidth <= 760 ? 0 : 52; // #caption aparece y desaparece; se reserva alto fijo
   const side = 40, top = toolsH + capH + 26, bot = Math.max($("#legend").offsetHeight, $(".zoom").offsetHeight) + 24 + (innerWidth <= 760 ? 64 : 0); // en móvil #caption va abajo
-  const k = Math.min((G.w - side * 2) / (x1 - x0 || 1), (G.h - top - bot) / (y1 - y0 || 1), 1.5);
-  const target = { k, x: G.w / 2 - (x0 + x1) / 2 * k, y: top + (G.h - top - bot) / 2 - (y0 + y1) / 2 * k };
+  const phn = $("#phone"), rp = phn && !phn.hidden && innerWidth > 760 ? phn.offsetWidth + 28 : 0; // el celular tapa la derecha
+  const k = Math.min((G.w - side * 2 - rp) / (x1 - x0 || 1), (G.h - top - bot) / (y1 - y0 || 1), 1.5);
+  const target = { k, x: (G.w - rp) / 2 - (x0 + x1) / 2 * k, y: top + (G.h - top - bot) / 2 - (y0 + y1) / 2 * k };
   if (instant) Object.assign(G.cam, target); else G.camTarget = target;
 }
 function neighbors(id) { const s = new Set([id]); for (const e of G.edges) { if (e.a.id === id) s.add(e.b.id); if (e.b.id === id) s.add(e.a.id); } return s; }
@@ -921,7 +1122,7 @@ function setFocus(on) {
 $("#z-full").onclick = () => setFocus(!$(".app").classList.contains("focus"));
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) setFocus(false); });
 document.addEventListener("keydown", ev => {
-  if ((ev.key === "f" || ev.key === "F") && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest("input, select, textarea") && $("#modal").hidden && $("#info").hidden) { ev.preventDefault(); setFocus(!$(".app").classList.contains("focus")); }
+  if ((ev.key === "f" || ev.key === "F") && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest("input, select, textarea") && $("#modal").hidden && $("#info").hidden && $("#emp").hidden && $("#agenda").hidden) { ev.preventDefault(); setFocus(!$(".app").classList.contains("focus")); }
 });
 
 /* ============================================================
@@ -946,6 +1147,7 @@ function log(agent, msg, level = "info") {
   const li = document.createElement("li"); li.dataset.l = level;
   const ts = stamp();
   if (agent) { const n = G.map[agent]; n.last = stripHtml(msg); n.hist.push({ t: ts, txt: n.last, l: level }); refreshInfo(); }
+  phLog.push({ t: ts, a: agent ? (byId[agent].isAgent ? agent : byId[agent].short) : null, txt: stripHtml(msg), l: level }); refreshPhone();
   li.innerHTML = `<time>${ts}</time><div class="msg">${agent ? agChip(agent) : ""}${msg}</div>`;
   $("#log").appendChild(li);
   const sc = $("#pane-scroll"); if (currentTab === "log") sc.scrollTop = sc.scrollHeight;
@@ -962,6 +1164,7 @@ function updateStats() {
   $("#st-docs").textContent = ctx ? ctx.docs.length : 0; $("#n-docs").textContent = ctx ? ctx.docs.length : 0;
   $("#g-count").textContent = `${G.nodes.length} nodos · ${G.edges.length} vínculos`;
   $("#st-amount").textContent = ctx && ctx.d.spei ? MXN.format(ctx.d.spei) : "—";
+  refreshPhone(); refreshPanels();
 }
 function renderPhases(cur, status) {
   const idx = PHASES.findIndex(p => p[0] === cur);
@@ -1027,7 +1230,7 @@ function openDoc(id) {
 }
 $("#m-close").onclick = () => { $("#modal").hidden = true; };
 $("#modal").addEventListener("click", ev => { if (ev.target.id === "modal") $("#modal").hidden = true; });
-document.addEventListener("keydown", ev => { if (ev.key !== "Escape") return; if (!$("#modal").hidden) $("#modal").hidden = true; else closeInfo(); });
+document.addEventListener("keydown", ev => { if (ev.key !== "Escape") return; if (!$("#modal").hidden) $("#modal").hidden = true; else if (!closePanel("emp") && !closePanel("agenda")) closeInfo(); });
 $("#m-copy").onclick = () => modalDoc && copyText(JSON.stringify(modalDoc, null, 2), "Documento copiado");
 function copyText(txt, ok) {
   const done = () => toast(ok);
@@ -1037,7 +1240,7 @@ function fallbackCopy(txt, done) { const ta = document.createElement("textarea")
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
 
 /* ---------- Ficha de agente ---------- */
-function selectNode(id) { G.sel = id; renderAgent(id); showTab("agent"); }
+function selectNode(id) { G.sel = id; renderAgent(id); openInfo(id); } // sin panel derecho: el nodo abre su ficha
 function renderAgent(id) {
   const n = G.map[id], el = $("#agent"); if (!n) { el.innerHTML = `<p class="empty">Toca un nodo del grafo para ver su ficha.</p>`; return; }
   const nbs = [...neighbors(id)].filter(x => x !== id);
@@ -1376,6 +1579,7 @@ function setPlan(id) {
   $("#plan-note").textContent = P.note; showSpeed();
   store.set(PLAN_KEY, { ...saved, plan: id });
   try { const u = new URL(location.href); u.searchParams.set("plan", id); history.replaceState(null, "", u); } catch {}
+  refreshPhone();
 }
 function showSpeed() { $("#speed-x").textContent = speed().toFixed(1) + "×"; }
 $$("#plans [data-plan]").forEach(b => b.onclick = () => { setPlan(b.dataset.plan); toast(PLANS[b.dataset.plan].note); });
@@ -1564,6 +1768,314 @@ $("#info").addEventListener("click", ev => { if (ev.target.id === "info") closeI
 $("#f-speed").addEventListener("input", refreshInfo);
 
 /* ============================================================
+   6d. Celular del cliente (simulado): sigue la corrida en vivo
+   ============================================================ */
+const PH_KEY = "pmx-lv-phone-v1";
+const phLog = []; // bitácora que se muestra en el celular
+let phView = "pagar", phMin = store.get(PH_KEY, { min: innerWidth <= 760 }).min, phRaf = 0, phDocsSeen = 0, phDocT = 0;
+const PH_STEPS = {
+  pedido:  ["Pedido registrado", c => c && c.d.totalUSD ? `${c.in.qty} ${c.x.product.noun} · ${USD.format(c.d.totalUSD)}` : "Esperando pedido"],
+  kyb:     ["Validación de empresa", () => "KYB, UBO y listas de control · demo"],
+  acuerdo: ["Acuerdo con proveedor HK", c => c ? `PO y proforma · ${c.in.prov}` : "PO y proforma"],
+  tes:     ["Pago SPEI recibido", c => c && c.d.spei ? `${MXN.format(c.d.spei)} · demo` : "Cotización y fondeo"],
+  liq:     ["Conversión y envío a HK", c => c && c.d.units ? `${N2.format(c.d.units)} ${c.in.coin}${c.d.net ? " · " + NETS[c.d.net].name : ""}` : "Stablecoin por red validada"],
+  fiscal:  ["Respaldo fiscal SAT", () => "Permuta y hoja NIF C-22"],
+  aduana:  ["Despacho aduanal", c => c && c.d.ped ? `Pedimento ${c.d.ped}` : c && c.d.guide ? `Guía ${c.d.guide}` : "Formal o paquetería"],
+  cierre:  ["Expediente sellado", c => c && c.d.seal ? `Merkle ${c.d.seal.slice(0, 12)}…` : c ? `${c.docs.length} documentos` : "Sello SHA-256"],
+};
+const PH_PHASE_TXT = {
+  pedido: ["Pedido · Liverpool", "Registra la compra y despierta a los 33 agentes."],
+  kyb: ["KYC · Identidad / KYB", "Solicita identidad y soporte del titular."],
+  acuerdo: ["Acuerdo · Hong Kong", "Emite la orden de compra y valida la proforma del proveedor."],
+  tes: ["Tesorería · SPEI y conversión", "Concilia el SPEI y compra la stablecoin."],
+  liq: ["Liquidación · Envío a HK", "Envía la stablecoin y confirma el TXID en bloque."],
+  fiscal: ["Fiscal · SAT", "Arma el soporte fiscal de la permuta."],
+  aduana: ["Aduana · Despacho", "Calcula contribuciones y liga el pedimento."],
+  cierre: ["Cierre · Expediente", "Sella el expediente con SHA-256 y raíz Merkle."],
+};
+function phIdx() { return ctx && ctx.phase ? PHASES.findIndex(p => p[0] === ctx.phase) : -1; }
+function phDone() { return runner.done ? 8 : Math.max(0, phIdx()); }
+function phPct() { return runner.done ? 100 : ctx ? Math.round(runner.i / STEPS.length * 100) : 0; }
+function phRep() { return ctx ? ctx.in.rep : $("#f-rep").value; }
+function phAmount() { if (!ctx) return null; if (ctx.d.spei) return ctx.d.spei; if (ctx.d.totalUSD) return ctx.d.totalUSD * ctx.in.fx * 1.0045; return null; }
+function phEta() { const d = new Date((ctx ? ctx.startedAt : new Date()).getTime()); const days = ctx && ctx.in.mode === "courier" ? 5 : 9; d.setDate(d.getDate() + days); return d; }
+const phDate = d => d.toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+function phHeader(title, right) { return `<div class="ph-row"><div class="ph-hello" style="font-size:16px">${title}</div><span class="ph-k">${right}</span></div>`; }
+
+function phPedido() {
+  const c = ctx, amt = phAmount(), idx = phIdx(), done = phDone();
+  const steps = PHASES.map(([id], i) => {
+    const s = runner.done || i < idx ? "done" : i === idx ? (runner.blocked ? "block" : "cur") : "pend";
+    const [t, sub] = PH_STEPS[id];
+    return `<li data-s="${s}"><span class="dot">${s === "done" ? "✓" : s === "block" ? "!" : String(i + 1).padStart(2, "0")}</span><div style="min-width:0"><div class="t">${t}</div><div class="s">${esc(sub(c))}</div></div></li>`;
+  }).join("");
+  return `<div><div class="ph-k">Seguimiento de pedido</div><div class="ph-row"><span class="ph-mono">${c && c.d.po ? c.d.po : "PO-—"}</span><span class="ph-demo">DEMO</span></div></div>
+    <div><div class="ph-hello">Hola, ${esc(phRep().split(" ").slice(0, 2).join(" "))}</div><div class="ph-sub">${esc(c ? c.in.rs : $("#f-rs").value)}</div></div>
+    <div class="ph-sub">México → Hong Kong${c ? ` · ${c.in.qty} ${esc(c.x.product.noun)}` : ""}</div>
+    <div><div class="ph-amt">${amt ? N2.format(amt) : "—"}<small>MXN</small></div><div class="ph-sub">${c && c.d.units ? `${N2.format(c.d.units)} ${c.in.coin}` : c && c.d.totalUSD ? `≈ ${N2.format(c.d.totalUSD)} ${c.in.coin}` : "Cotización pendiente"}</div></div>
+    <hr class="ph-hr">
+    <div class="ph-row"><span style="font-weight:500">Tu pedido</span><span class="ph-mono">${done}/8</span></div>
+    <div class="ph-bar"><i style="width:${done / 8 * 100}%"></i></div>
+    <ol class="ph-steps" id="ph-steps">${steps}</ol>`;
+}
+function phPagar() {
+  const c = ctx;
+  if (!c) {
+    const i = readInputs(); const tot = i.qty * i.unit + i.freight;
+    return `${phHeader("Pagar pedido", "Simulación")}
+      <div class="ph-card soft"><dl class="ph-kv"><dt>Proveedor</dt><dd>${esc(i.prov)}</dd><dt>Mercancía</dt><dd>${i.qty} pzas</dd><dt>Total proveedor</dt><dd>${USD.format(tot)}</dd><dt>Stablecoin</dt><dd>${i.coin}</dd><dt>SPEI estimado</dt><dd>${MXN.format(tot * i.fx * 1.0045)}</dd></dl></div>
+      <button type="button" class="ph-btn" data-ph-act="pay">Pagar con SPEI → ${i.coin}</button>
+      <p class="ph-sub">Simulación: no se mueve dinero real. Al pagar, los 33 agentes ejecutan el flujo.</p>`;
+  }
+  const ph = c.phase || "pedido", [tag, txt] = PH_PHASE_TXT[ph], pct = phPct();
+  const secs = Math.round((performance.now() - runner.t0) / 1000), clock = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
+  const playing = runner.running && !runner.paused;
+  const title = runner.done ? "Pago completado" : runner.blocked ? "Pago detenido" : "Pago en curso";
+  const fresh = performance.now() - phDocT < 1600;
+  const docs = c.docs.slice().reverse().slice(0, 14).map((d, j) => {
+    const adding = j === 0 && fresh && !runner.done;
+    return `<li style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--p-line)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6 8h5M6 10.5h5"/></svg><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.title)}.pdf</div><div class="ph-sub">${adding ? "◌ Adjuntando documento…" : d.status === "block" ? "✕ Rechazado" : d.status === "warn" ? "! Con alerta" : "✓ Adjunto"} · ${esc(byId[d.owner].isAgent ? d.owner : byId[d.owner].short)}</div></div></li>`;
+  }).join("");
+  return `<div class="ph-row"><div class="ph-hello" style="font-size:16px">${title}</div><span class="ph-k">Simulación</span></div>
+    <div class="ph-mono" style="font-size:10.5px">${c.d.po || "PO-—"}${c.d.units ? ` · ${N2.format(c.d.units)} ${c.in.coin}` : ""}</div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center"><div class="ph-bar"><i style="width:${pct}%"></i></div><span class="ph-mono" style="font-size:10.5px">${pct}%</span></div>
+    <div class="ph-row" style="align-items:center"><span class="ph-mono" style="font-size:11px">${clock}</span><span style="display:flex;gap:4px;align-items:center">
+      <button type="button" class="ph-btn ghost" style="padding:5px 9px" data-ph-act="toggle" aria-label="${playing ? "Pausar" : "Continuar"}" ${runner.done || runner.blocked ? "disabled" : ""}>${playing ? "❚❚" : "▶"}</button>
+      <button type="button" class="ph-btn ghost" style="padding:5px 9px" data-ph-act="restart" aria-label="Reiniciar">↻</button>
+      <button type="button" class="ph-btn ghost" style="padding:5px 9px" data-ph-act="speed" aria-label="Cambiar velocidad" title="${PLANS[plan].lock ? "Plan Pro: velocidad fija" : "Cambiar velocidad"}">⚡ ${speed().toFixed(1)}×</button></span></div>
+    <hr class="ph-hr">
+    <div style="color:${runner.blocked ? "#c93434" : "var(--p-ok)"};font-weight:600;font-size:11.5px">${esc(tag)}</div>
+    <div>${esc(runner.done ? "Operación sellada. Expediente listo para auditoría." : runner.blocked ? "Un control de cumplimiento detuvo el flujo." : txt)}</div>
+    <hr class="ph-hr">
+    <div class="ph-row"><span style="font-weight:600">Actividad de los agentes</span><span class="ph-mono">${phLog.length}</span></div>
+    <ul style="list-style:none;margin:0;padding:0;display:grid;gap:6px">${phLog.slice(-6).reverse().map(e => `<li style="display:grid;grid-template-columns:38px minmax(0,1fr);gap:6px;font-size:11px"><span class="ph-mono" style="font-size:10px;color:var(--p-mut)">${e.t}</span><span style="${e.l === "block" ? "color:#c93434" : e.l === "warn" ? "color:#9a5b00" : ""}">${e.a ? `<b style="font-family:var(--f-mono);font-size:10px;font-weight:600">${esc(e.a)}</b> ` : ""}${esc(e.txt)}</span></li>`).join("") || '<li class="ph-sub">Sin actividad todavía.</li>'}</ul>
+    <hr class="ph-hr">
+    <div class="ph-row"><span style="font-weight:600">Documentos del expediente</span><span class="ph-mono">${c.docs.length}</span></div>
+    <ul style="list-style:none;margin:0;padding:0">${docs || '<li class="ph-sub">Aún sin documentos.</li>'}</ul>`;
+}
+function phAgenda() {
+  const eta = phEta(), start = ctx ? ctx.startedAt : new Date(), idx = phIdx();
+  const add = n => { const d = new Date(start.getTime()); d.setDate(d.getDate() + n); return d; };
+  const formal = !ctx || ctx.in.mode === "formal";
+  const ms = [["Pago al proveedor", 0, 3], ["Salida de Hong Kong", 1, 4], ["Llegada a México", formal ? 5 : 3, 6], ["Despacho aduanal", formal ? 7 : 4, 6], ["Entrega en CEDIS Liverpool", formal ? 9 : 5, 7]];
+  const prev = L.runs.slice().reverse().slice(0, 4);
+  return `${phHeader("Agenda", "Entregas")}
+    <div class="ph-card"><div class="ph-row"><span class="ph-mono">${ctx && ctx.d.po ? ctx.d.po : "Próximo pedido"}</span><span class="ph-demo">${runner.done ? "SELLADO" : ctx ? "EN CURSO" : "—"}</span></div>
+    <div class="ph-sub">Entrega estimada <b style="color:var(--p-fg)">${phDate(eta)}</b></div>
+    <ul class="ph-tl">${ms.map(([t, d, ph]) => `<li class="${runner.done || idx >= ph ? "on" : ""}"><span>${t}</span><time>${phDate(add(d))}</time></li>`).join("")}</ul></div>
+    <div class="ph-k">Pedidos anteriores</div>
+    ${prev.length ? prev.map(r => `<div class="ph-card soft"><div class="ph-row"><span>${new Date(r.ts).toLocaleDateString("es-MX", { day: "2-digit", month: "short" })}</span><span class="ph-mono">${MXN.format(r.mxn)}</span></div><div class="ph-sub">${r.coin} · ${NETS[r.net].name} · entregado (demo)</div></div>`).join("") : '<p class="ph-sub">Aún no hay pedidos cerrados en este navegador.</p>'}
+    <button type="button" class="ph-btn ghost" data-ph-act="agenda">Abrir agenda completa</button>`;
+}
+function phEmpresa() {
+  const i = ctx ? ctx.in : readInputs(), st = id => G.map[id] && G.map[id].state;
+  const kyb = st("AG-02") === "done" || st("AG-02") === "warn" ? "Verificado" : ctx ? "En revisión" : "Pendiente";
+  const act = G.nodes.filter(n => n.isAgent && n.state !== "idle").length;
+  return `${phHeader("Mi empresa", "Demo")}
+    <div class="ph-card"><dl class="ph-kv"><dt>Razón social</dt><dd>${esc(i.rs)}</dd><dt>RFC</dt><dd class="ph-mono">${esc(i.rfc)}</dd><dt>Rep. legal</dt><dd>${esc(i.rep)}</dd><dt>KYB</dt><dd>${kyb}</dd><dt>Sanciones</dt><dd>${st("AG-23") === "warn" ? "Homonimia descartada" : st("AG-23") === "done" ? "Sin coincidencias" : "Pendiente"}</dd><dt>Línea operativa</dt><dd>${MXN.format(ctx && ctx.d.line ? ctx.d.line : L.ag08.line)}</dd><dt>Plan PAY MEX</dt><dd>${PLANS[plan].name} · ${speed().toFixed(1)}×</dd><dt>Agentes activos</dt><dd>${act}/33</dd></dl></div>
+    <button type="button" class="ph-btn" data-ph-act="empresa">Ver tablero de operaciones</button>`;
+}
+function renderPhone() {
+  phRaf = 0;
+  $("#phone").hidden = phMin; $("#ph-pill").hidden = !phMin; $("#ph-pill-n").textContent = `${phDone()}/8`; $("#ph-plan").textContent = PLANS[plan].name;
+  if (phMin) return;
+  $$(".ph-tabs [data-ph]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ph === phView));
+  const body = $("#ph-body"), st = body.scrollTop, keep = body.dataset.v === phView;
+  body.innerHTML = { pedido: phPedido, pagar: phPagar, agenda: phAgenda, empresa: phEmpresa }[phView]();
+  body.dataset.v = phView;
+  if (phView === "pedido") { const cur = body.querySelector('[data-s="cur"],[data-s="block"]'); body.scrollTop = cur ? Math.max(0, cur.offsetTop - body.clientHeight + cur.offsetHeight + 12) : keep ? st : 0; }
+  else body.scrollTop = keep ? st : 0;
+}
+function refreshPhone() {
+  if (ctx && ctx.docs.length !== phDocsSeen) { phDocsSeen = ctx.docs.length; phDocT = performance.now(); setTimeout(refreshPhone, 1700); }
+  if (!ctx) phDocsSeen = 0;
+  if (!phRaf) phRaf = requestAnimationFrame(renderPhone);
+}
+setInterval(() => { if (phView === "pagar" && runner.running && !phMin) refreshPhone(); }, 1000); // reloj del pago
+function setPhMin(on) { phMin = on; store.set(PH_KEY, { min: on }); renderPhone(); G.autoFit = true; requestAnimationFrame(() => fitView(false)); }
+$("#ph-min").onclick = () => setPhMin(true);
+$("#ph-pill").onclick = () => setPhMin(false);
+$$(".ph-tabs [data-ph]").forEach(b => b.onclick = () => {
+  phView = b.dataset.ph; renderPhone();
+  if (phView === "empresa") openPanel("emp", b); else if (phView === "agenda") openPanel("agenda", b);
+});
+$("#ph-body").addEventListener("click", ev => {
+  const a = ev.target.closest("[data-ph-act]"); if (!a) return; const act = a.dataset.phAct;
+  if (act === "pay") { phView = "pagar"; play(); }
+  else if (act === "toggle") play();
+  else if (act === "restart") { resetRun(); phView = "pagar"; play(); }
+  else if (act === "speed") {
+    const P = PLANS[plan]; if (P.lock) { toast("Plan Pro: velocidad fija 0.3×. Premium, VIP y Socios pueden acelerar."); return; }
+    const opts = [1, 2, 3, 4.5, 6].filter(x => x <= P.max && x >= P.min), cur = speed(); const nx = opts.find(x => x > cur + 0.05) ?? opts[0];
+    $("#f-speed").value = nx; $("#f-speed").dispatchEvent(new Event("input"));
+  }
+  else if (act === "agenda") openPanel("agenda", a);
+  else if (act === "empresa") openPanel("emp", a);
+  refreshPhone();
+});
+$("#f-speed").addEventListener("input", refreshPhone);
+
+/* ============================================================
+   6e. Tableros "Mi empresa" y "Agenda" (datos simulados de Liverpool)
+   ============================================================ */
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const SR = mulberry32(+new Date().toISOString().slice(0, 10).replace(/-/g, "")); // misma foto durante el día
+const spick = a => a[Math.floor(SR() * a.length)];
+const S4 = { open: ["Abierto", "#257de0"], proc: ["En proceso", "#f2a600"], done: ["Completado", "#008a17"], hold: ["Retenido", "#ec4647"] };
+const ORIGS = ["Puerto Manzanillo", "Puerto Lázaro Cárdenas", "Aduana AICM CDMX", "Origen Hong Kong", "Origen Shenzhen"];
+const DISCS = ["Logística", "Aduanas", "Tesorería", "Cumplimiento", "Contabilidad"];
+const STAFF = [["Alejandra Ruiz", "Gerente de logística", "Importación · Tránsito marítimo"], ["Fernanda Ortiz", "Coordinadora de aduanas", "Despacho y aranceles"], ["Mariana Solís", "Enlace de proveedores", "Coordinación Hong Kong"]];
+const OPS = Array.from({ length: 29 }, (_, k) => {
+  const r = SR(), status = r < 0.48 ? "done" : r < 0.72 ? "open" : r < 0.88 ? "proc" : "hold";
+  const w = SR(), owner = w < 0.62 ? 0 : w < 0.85 ? 1 : 2;
+  return { po: "PO-2026-" + String(10000 + Math.floor(SR() * 89999)), orig: spick(ORIGS), status, owner, disc: spick(DISCS), onTime: status === "hold" ? false : SR() < 0.93, mxn: Math.round(80000 + SR() * 520000) };
+});
+const CATS = [["Algodón premium", 72], ["Oversized streetwear", 48], ["Deportivas dry-fit", 31], ["Básicas y estampadas", 20]].map(([n, b]) => [n, Math.round(b * (0.8 + SR() * 0.4))]);
+const STAGES = [["Tránsito marítimo / HK", "#257de0"], ["Validación de pago (stablecoin)", "#f47230"], ["Aduanas y despacho", "#00b894"], ["En producción (HK)", "#f2a600"], ["Última milla / entrega", "#ee7fac"]].map(([n, c]) => [n, c, Math.round(4 + SR() * 14)]);
+const MARGIN = 0.2 + SR() * 0.07;
+function liveOp() {
+  if (!ctx || !ctx.d.po) return null;
+  const status = runner.done ? "done" : runner.blocked ? "hold" : ["pedido", "kyb", "acuerdo"].includes(ctx.phase) ? "open" : "proc";
+  return { po: ctx.d.po, orig: "Origen Hong Kong", status, owner: 0, disc: "Tesorería", onTime: !runner.blocked, mxn: ctx.d.spei || Math.round(ctx.d.totalUSD * ctx.in.fx), live: true };
+}
+const allOps = () => { const l = liveOp(); return l ? [...OPS, l] : OPS.concat([{ ...OPS[0], po: "PO-2026-00000", status: "open", placeholder: true }]).slice(0, 30); };
+
+const tipAttr = t => `data-tip="${esc(t)}"`;
+function svgStacked(ops) {
+  const W = 640, H = 250, L0 = 30, B = 24, T = 10, keys = ["open", "proc", "done", "hold"];
+  const rows = ORIGS.map(o => ({ o, v: keys.map(k => ops.filter(x => x.orig === o && x.status === k).length) }));
+  const max = Math.max(4, Math.ceil(Math.max(...rows.map(r => r.v.reduce((a, b) => a + b, 0))) / 4) * 4);
+  const y = v => H - B - (v / max) * (H - B - T), bw = (W - L0) / ORIGS.length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trámites por puerto u origen, apilados por estatus">`;
+  for (let t = 0; t <= 4; t++) { const v = max / 4 * t; s += `<line x1="${L0}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#ececf1"/><text x="${L0 - 8}" y="${y(v) + 4}" text-anchor="end" font-size="10">${Math.round(v)}</text>`; }
+  rows.forEach((r, i) => {
+    const x = L0 + i * bw + bw * 0.2, w = bw * 0.6; let acc = 0;
+    r.v.forEach((v, j) => { if (!v) return; const y1 = y(acc + v), y0 = y(acc); acc += v;
+      s += `<rect x="${x}" y="${y1}" width="${w}" height="${Math.max(0, y0 - y1)}" fill="${S4[keys[j]][1]}" stroke="#fff" stroke-width="2" ${tipAttr(`${r.o} · ${S4[keys[j]][0]}: ${v}`)}/>`; });
+    s += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5">${r.o.replace("Puerto ", "Pto. ").replace("Lázaro Cárdenas", "Lázaro C.")}</text>`;
+  });
+  return s + `</svg>`;
+}
+function svgGauge(pct) {
+  const cx = 130, cy = 120, r = 95, arc = (a0, a1) => { const p = a => [cx + r * Math.cos(Math.PI * (1 - a)), cy - r * Math.sin(Math.PI * (1 - a))]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`; };
+  const a = Math.PI * (1 - pct), nx = cx + (r - 18) * Math.cos(a), ny = cy - (r - 18) * Math.sin(a);
+  return `<svg viewBox="0 0 260 140" role="img" aria-label="Cumplimiento ${Math.round(pct * 100)} por ciento">
+    <path d="${arc(0, 0.6)}" stroke="#dc3c3d" stroke-width="22" fill="none" ${tipAttr("Crítico: menos de 60%")}/><path d="${arc(0.6, 0.85)}" stroke="#f18a59" stroke-width="22" fill="none" ${tipAttr("En riesgo: 60% a 85%")}/><path d="${arc(0.85, 1)}" stroke="#0aac23" stroke-width="22" fill="none" ${tipAttr("Meta cumplida: 85% o más")}/>
+    <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#191919" stroke-width="3.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="#191919"/>
+    <text x="${cx - r}" y="${cy + 18}" text-anchor="middle" font-size="10">0%</text><text x="${cx + r}" y="${cy + 18}" text-anchor="middle" font-size="10">100%</text></svg>`;
+}
+function svgDonut(parts, center) {
+  const tot = parts.reduce((s, p) => s + p[1], 0), R = 70, C = 2 * Math.PI * R; let off = 0;
+  const cols = ["#257de0", "#f2a600", "#008a17", "#ec4647"];
+  const segs = parts.map((p, i) => { const len = p[1] / tot * C; const s = `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${cols[i]}" stroke-width="34" stroke-dasharray="${Math.max(0, len - 2)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)" ${tipAttr(`${p[0]}: ${p[1]} (${Math.round(p[1] / tot * 100)}%)`)}/>`; off += len; return s; }).join("");
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(center)}">${segs}<text x="100" y="96" text-anchor="middle" font-size="12" style="fill:#191919">${center.split(" · ")[0]}</text><text x="100" y="112" text-anchor="middle" font-size="12" style="fill:#191919">${center.split(" · ")[1] || ""}</text></svg>`;
+}
+function renderEmp() {
+  const ops = allOps().filter(o => !o.placeholder), n = ops.length, cnt = k => ops.filter(o => o.status === k).length;
+  const hold = cnt("hold"), proc = cnt("proc"), done = cnt("done"), open = cnt("open"), onTime = ops.filter(o => o.onTime && o.status !== "open").length;
+  const eff = (n - hold) / n, kpi = onTime / n;
+  $("#e-live").textContent = `● ${n} operaciones · Activas`;
+  const people = STAFF.map((p, i) => ({ p, i, ops: ops.filter(o => o.owner === i) })).sort((a, b) => b.ops.length - a.ops.length);
+  const weekly = ops.reduce((s, o) => s + o.mxn, 0) * 2.1 / 4.3, catTot = CATS.reduce((s, c) => s + c[1], 0);
+  const smax = Math.max(...STAGES.map(s => s[2]));
+  const lum = h => { const v = parseInt(h.slice(1), 16); return (0.299 * (v >> 16 & 255) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) / 255; };
+  $("#e-body").innerHTML = `
+    <div class="e-grid e-tiles">
+      <div class="e-tile"><span class="k">Despachos totales</span><span class="v">${n}</span><span class="s">${ops.some(o => o.live) ? "Incluye la corrida en vivo" : "Últimos 90 días · demo"}</span></div>
+      <div class="e-tile hold"><span class="k">Retenidos</span><span class="v">${hold}</span><span class="s">Requieren atención de aduanas</span></div>
+      <div class="e-tile proc"><span class="k">En tránsito</span><span class="v">${proc}</span><span class="s">${open} abiertos sin embarcar</span></div>
+      <div class="e-tile ok"><span class="k">Eficiencia global</span><span class="v">${(eff * 100).toFixed(2)}%</span><span class="s">${done} completados · ${open} en revisión</span></div>
+    </div>
+    <div class="e-h">Colaboradoras de Liverpool que más usan PAY MEX</div>
+    <div class="e-grid e-people">${people.map(({ p, ops: po }, r) => `<div class="e-person"><div class="top"><span class="e-av">${p[0].split(" ").map(w => w[0]).join("")}</span><div style="min-width:0"><div class="n">${p[0]}</div><div class="r">${p[1]}</div><div class="a">${p[2]}</div></div><span class="e-rank">#${r + 1} · ${po.length} usos</span></div>
+      <div class="e-mini">${["open", "proc", "done", "hold"].map(k => `<div><i style="background:${S4[k][1]}"></i><b>${po.filter(o => o.status === k).length}</b><span>${S4[k][0]}</span></div>`).join("")}</div></div>`).join("")}</div>
+    <div class="e-grid e-charts">
+      <div class="e-card"><h4>Estado de trámites por puerto / origen</h4><div class="sub">Despacho por origen y estatus</div>${svgStacked(ops)}<div class="e-legend">${Object.values(S4).map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("")}</div></div>
+      <div class="e-card"><h4>KPI productividad y eficiencia (cumplimiento)</h4><div class="sub">Meta 85% · Despachados a tiempo</div>${svgGauge(kpi)}<div style="text-align:center"><div style="font:600 34px var(--f-display)">${Math.round(kpi * 100)}%</div><div class="sub">${onTime} de ${n} despachos · ${kpi >= 0.85 ? "meta cumplida" : "bajo la meta"}</div></div></div>
+    </div>
+    <div class="e-grid e-charts2">
+      <div class="e-card"><div class="sub">Distribución por estatus</div><h4>Ventas semanales y margen</h4><div class="sub">Desglose financiero en MXN (liquidación en stablecoin) · simulado</div>
+        <div style="font-size:22px;margin-top:6px">Ventas semanales: <b>${MXN.format(Math.round(weekly / 100) * 100)}</b></div><div style="font-size:22px">Margen EBITDA: <b>${(MARGIN * 100).toFixed(1)}%</b></div>
+        <div class="e-donut">${svgDonut(CATS, "Distribución · por playeras")}<div class="e-legend col" style="justify-content:center;align-items:flex-start">${CATS.map((c, i) => `<span><i style="background:${["#257de0", "#f2a600", "#008a17", "#ec4647"][i]}"></i><b style="margin:0 4px 0 0;font-weight:600">${Math.round(c[1] / catTot * 100)}%</b> · ${c[0]} (${c[1]})</span>`).join("")}</div></div>
+        <div class="sub">Distribución por categorías de playeras</div></div>
+      <div class="e-card"><div class="sub">Carga de trabajo por disciplina</div><h4>Pedidos de playeras por estado (Hong Kong)</h4><div class="sub">Tráfico orquestado por los agentes autoevolutivos · simulado</div>
+        <div style="display:grid;gap:10px;margin-top:8px">${STAGES.map(([nm, c, v]) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:center" ${tipAttr(`${nm}: ${v} pedidos`)}><div style="width:${Math.max(38, v / smax * 100)}%;background:${c};color:${lum(c) > 0.55 ? "#191919" : "#fff"};border-radius:8px;padding:11px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nm}</div><b style="font-family:var(--f-mono);font-weight:500">${v}</b></div>`).join("")}</div></div>
+    </div>
+    <button type="button" class="btn small e-tablebtn" id="e-tbl-btn" aria-expanded="false">Ver tabla de operaciones</button>
+    <div id="e-tbl" hidden><div class="tbl-wrap"><table><thead><tr><th>Pedido</th><th>Origen</th><th>Estatus</th><th>Responsable</th><th>Disciplina</th><th class="num">Monto MXN</th><th>A tiempo</th></tr></thead><tbody>${ops.map(o => `<tr><td style="font-family:var(--f-mono)">${o.po}${o.live ? " · en vivo" : ""}</td><td>${o.orig}</td><td><span class="e-st"><i style="background:${S4[o.status][1]}"></i>${S4[o.status][0]}</span></td><td>${STAFF[o.owner][0]}</td><td>${o.disc}</td><td class="num">${N2.format(o.mxn)}</td><td>${o.status === "open" ? "—" : o.onTime ? "Sí" : "No"}</td></tr>`).join("")}</tbody></table></div></div>
+    <p class="note">Datos simulados para demostración. Nombres de colaboradoras ficticios.</p>`;
+  $("#e-tbl-btn").onclick = ev => { const t = $("#e-tbl"); t.hidden = !t.hidden; ev.target.setAttribute("aria-expanded", !t.hidden); ev.target.textContent = t.hidden ? "Ver tabla de operaciones" : "Ocultar tabla"; };
+}
+
+// Agenda anual de lotes
+const MONTHS = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+const WEEKS = ["1-7", "8-14", "10-16", "8-19", "12-18", "13-24", "15-28", "16-28", "19-24", "15-27", "24-30", "25-31"]; // semana de la junta de cada mes
+const ATYPES = [["Playeras algodón premium", "Pago inicial en stablecoin"], ["Lote oversized streetwear", "Liquidación en stablecoin"], ["Deportivas dry-fit", "Pago contra embarque"], ["Básicas y estampadas", "Consolidado LCL"]];
+const ACH = { pag: "Pagado (stablecoin)", tra: "En tránsito", adu: "Aduana", com: "Completado" };
+const NOW_M = new Date().getMonth();
+const AGENDA = ATYPES.map((t, r) => MONTHS.map((m, i) => {
+  if (SR() < 0.14) return null;
+  const past = i < NOW_M - 1, st = past ? (SR() < 0.75 ? "com" : spick(["pag", "com", "adu"])) : spick(["pag", "tra", "adu", "tra", "com"]);
+  const dot = st === "adu" && SR() < 0.6 ? "#ec4647" : st === "com" || st === "pag" ? "#008a17" : "#f2a600";
+  return { lote: SR() < 0.5 ? `LOTE ${String(i + 1).padStart(2, "0")}` : `${String(1 + Math.floor(SR() * 27)).padStart(2, "0")} ${m}`, place: spick(["Hong Kong", "Hong Kong", "Kowloon", "Kwai Chung"]), cont: spick(["Contenedor HK", "Nave industrial HK", "Terraza Kwai Chung", "Contenedor 40' HK"]) + "-" + Math.floor(1000 + SR() * 8999), time: spick(["08:00 AM", "09:30 AM", "06:00 AM", "11:00 AM"]), st, dot, hash: randHexS(10) };
+}));
+function randHexS(n) { let s = ""; for (let i = 0; i < n; i++) s += "0123456789abcdef"[Math.floor(SR() * 16)]; return s; }
+let agMonth = NOW_M, agFilter = "all", agQuery = "";
+function liveCell() {
+  if (!ctx || !ctx.d.po) return null; const ph = ctx.phase;
+  const st = runner.done ? "com" : ph === "aduana" ? "adu" : ["liq", "fiscal"].includes(ph) ? "tra" : ["tes"].includes(ph) ? "pag" : "tra";
+  return { lote: ctx.d.po.replace("PO-2026-", "PO "), place: "Hong Kong", cont: ctx.in.prov, time: "En vivo", st, dot: runner.blocked ? "#ec4647" : runner.done ? "#008a17" : "#f2a600", hash: ctx.d.txid ? ctx.d.txid.slice(2, 12) : "", live: true };
+}
+function renderAgenda() {
+  const sel = agMonth, q = agQuery.toLowerCase();
+  const providers = new Set(AGENDA.flat().filter(Boolean).map(c => c.place)).size;
+  const match = c => (agFilter === "all" || (agFilter === "tra" && c.st === "tra") || (agFilter === "pag" && c.st === "pag") || (agFilter === "com" && c.st === "com")) && (!q || `${c.lote} ${c.cont} ${c.hash} ${c.place}`.toLowerCase().includes(q));
+  const lc = liveCell();
+  const cell = (c, i) => !c ? "" : `<button type="button" class="a-cell${c.live ? " live" : ""}${match(c) ? "" : " dim"}" ${c.live ? 'data-ph-live="1"' : ""} ${tipAttr(`${c.lote} · ${c.cont} · ${ACH[c.st]}${c.hash ? " · hash " + c.hash : ""}`)}><i class="d" style="background:${c.dot}"></i><b>${esc(c.lote)}</b><span class="m">${esc(c.place)}</span><span class="m">${esc(c.cont)}</span><span class="m">${c.time}</span><span class="a-chip ${c.st}">${ACH[c.st]}</span></button>`;
+  const head = `<div class="h">Tipo de junta</div>` + MONTHS.map((m, i) => `<div class="h${i === sel ? " sel" : ""}">${m}<small>${WEEKS[i]}</small></div>`).join("");
+  const rows = ATYPES.map((t, r) => `<div class="rh"><span class="n">${String(r + 1).padStart(2, "0")}</span><b>${t[0]} (${t[1]})</b><span>Control de aduanas, logística de agentes de IA y pagos</span></div>` +
+    MONTHS.map((m, i) => `<div class="c${i === sel ? " sel" : ""}" style="display:grid;gap:4px;align-content:start">${cell(AGENDA[r][i], i)}${r === 0 && i === NOW_M && lc ? cell(lc, i) : ""}</div>`).join("")).join("");
+  const flow = `<div class="rh"><span class="n">05</span><b>Visualización de flujo y logística</b><span>Lotes de playeras y su logística</span></div>` + MONTHS.map((m, i) => {
+    const cs = AGENDA.map(r => r[i]).filter(Boolean); const k = s => cs.filter(c => c.st === s).length;
+    return `<div class="c${i === sel ? " sel" : ""}"><div class="a-flow"><small>${m} · ${WEEKS[i]}</small>${[["com", "#008a17"], ["tra", "#f2a600"], ["pag", "#257de0"], ["adu", "#ec4647"]].filter(([s]) => k(s)).map(([s, c]) => `<i style="width:${k(s) / 4 * 100}%;background:${c}" ${tipAttr(`${ACH[s]}: ${k(s)}`)}></i>`).join("")}</div></div>`;
+  }).join("");
+  $("#a-plan").textContent = PLANS[plan].name; $("#a-av").textContent = phRep().split(" ").slice(0, 2).map(w => w[0]).join("");
+  $("#a-body").innerHTML = `
+    <div class="a-months"><button type="button" data-am="-1" aria-label="Mes anterior">‹</button>${MONTHS.map((m, i) => `<button type="button" data-am="=${i}" aria-pressed="${i === sel}">${m}</button>`).join("")}<button type="button" data-am="+1" aria-label="Mes siguiente">›</button><span class="yr">2026</span></div>
+    <div class="a-tiles">
+      <div class="a-tile"><span class="k">Operación</span><span class="v">${String(ATYPES.length).padStart(2, "0")}</span><span class="l">Tipos de importación</span></div>
+      <div class="a-tile"><span class="k">Estrategia</span><span class="v">${String(providers).padStart(2, "0")}</span><span class="l">Proveedores activos</span><span class="s">Hong Kong</span></div>
+      <div class="a-tile"><span class="k">Seguimiento</span><span class="v">${ctx && ctx.in.mode === "courier" ? "01" : "04"}</span><span class="l">Semanas estimadas</span><span class="s">de tránsito</span></div>
+      <div class="a-tile"><span class="k">Calendario de reuniones</span><span class="v t">${["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"][sel]} 2026</span></div>
+    </div>
+    <div class="a-filters">${[["all", "Todas"], ["tra", "En tránsito"], ["pag", "Pagadas"], ["com", "Completadas"]].map(([k, l]) => `<button type="button" data-af="${k}" aria-pressed="${agFilter === k}">${l}</button>`).join("")}
+      <label class="a-search"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#666" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input id="a-q" type="search" placeholder="Buscar importación, contenedor o hash…" value="${esc(agQuery)}" aria-label="Buscar importación, contenedor o hash"></label></div>
+    <div class="a-legend"><span><i style="background:#008a17"></i>Todo en orden</span><span><i style="background:#f2a600"></i>Pendiente</span><span><i style="background:#ec4647"></i>No atendida</span><span class="r">Estado simulado · sin conexión en vivo a sistemas de Liverpool</span></div>
+    <div class="a-bar"><div>■ Operaciones de importación</div><span>${ATYPES.length + 1} categorías</span></div>
+    <div class="a-grid-wrap" id="a-gw"><div class="a-grid">${head}${rows}${flow}</div></div>`;
+  const gw = $("#a-gw"), hc = gw.querySelectorAll(".h")[sel + 1]; if (hc) gw.scrollLeft = Math.max(0, hc.offsetLeft - 160);
+}
+$("#a-body") || 0;
+document.addEventListener("click", ev => {
+  const am = ev.target.closest("[data-am]"); if (am) { const v = am.dataset.am; agMonth = v[0] === "=" ? +v.slice(1) : (agMonth + +v + 12) % 12; renderAgenda(); return; }
+  const af = ev.target.closest("[data-af]"); if (af) { agFilter = af.dataset.af; renderAgenda(); return; }
+  const lv = ev.target.closest("[data-ph-live]"); if (lv) { closePanel("agenda"); phView = "pagar"; setPhMin(false); }
+});
+document.addEventListener("input", ev => { if (ev.target.id === "a-q") { agQuery = ev.target.value; const pos = ev.target.selectionStart; renderAgenda(); const i = $("#a-q"); i.focus(); i.setSelectionRange(pos, pos); } });
+
+// Paneles grandes: abrir, cerrar y refrescar en vivo
+let panelReturn = null;
+function openPanel(id, from) { panelReturn = from || document.activeElement; (id === "emp" ? renderEmp : renderAgenda)(); $("#" + id).hidden = false; $("#" + id + " .x").focus(); }
+function closePanel(id) { const el = $("#" + id); if (!el || el.hidden) return false; el.hidden = true; if (panelReturn && panelReturn.isConnected) panelReturn.focus(); return true; }
+$$("[data-close]").forEach(b => b.onclick = () => closePanel(b.dataset.close));
+["emp", "agenda"].forEach(id => $("#" + id).addEventListener("click", ev => { if (ev.target.id === id) closePanel(id); }));
+let panelRaf = 0;
+function refreshPanels() { if (panelRaf) return; panelRaf = requestAnimationFrame(() => { panelRaf = 0; if (!$("#emp").hidden) { const b = $("#e-body"), s = b.scrollTop, open = !$("#e-tbl").hidden; renderEmp(); if (open) $("#e-tbl-btn").click(); b.scrollTop = s; } }); }
+// Tooltip compartido para las gráficas
+const dtip = document.createElement("div"); dtip.className = "dtip"; dtip.hidden = true; document.body.appendChild(dtip);
+document.addEventListener("pointermove", ev => { const t = ev.target.closest && ev.target.closest("[data-tip]"); if (!t || !t.closest(".modal")) { dtip.hidden = true; return; } dtip.textContent = t.dataset.tip; dtip.hidden = false; const x = Math.min(innerWidth - dtip.offsetWidth - 8, ev.clientX + 14), y = Math.min(innerHeight - dtip.offsetHeight - 8, ev.clientY + 14); dtip.style.left = x + "px"; dtip.style.top = y + "px"; });
+
+/* ============================================================
    7. Ejecución
    ============================================================ */
 async function execStep(i, tok) {
@@ -1612,7 +2124,7 @@ function startRun() {
   const vary = $("#f-vary").checked;
   if (vary && !skipRandom) randomizeInputs();
   skipRandom = false;
-  ctx = newCtx(); runner.t0 = performance.now(); $("#log").innerHTML = ""; runCount++;
+  ctx = newCtx(); runner.t0 = performance.now(); $("#log").innerHTML = ""; phLog.length = 0; runCount++;
   G.nodes.forEach(n => { n.now = n.last = null; n.hist = []; });
   byId.PROV.name = G.map.PROV.name = `${ctx.in.prov} · Hong Kong`;
   if (vary && runCount > 1) { seedLayout(true); G.camTarget = null; }
@@ -1633,7 +2145,7 @@ function resetRun() {
   G.nodes.forEach(n => { n.state = "idle"; n.flash = 0; n.now = n.last = null; n.hist = []; }); G.edges.forEach(e => { e.est = false; e.glow = 0; });
   // quitar aristas dinámicas creadas por el flujo
   G.edges = G.edges.filter(e => { if (e.kind === "flow") { e.a.deg--; e.b.deg--; G.ek.delete(ekey(e.a.id, e.b.id)); return false; } return true; });
-  $("#log").innerHTML = ""; $("#caption").hidden = true; renderPhases(null); updateStats(); renderDocs(); setState("En espera", "idle");
+  $("#log").innerHTML = ""; phLog.length = 0; $("#caption").hidden = true; renderPhases(null); updateStats(); renderDocs(); setState("En espera", "idle");
   if (G.sel) renderAgent(G.sel);
   refreshInfo();
 }
@@ -1645,6 +2157,7 @@ function syncControls() {
   else if (ctx) { b.textContent = "Continuar"; setState("En pausa", "pause"); }
   else { b.textContent = "Ejecutar flujo"; setState("En espera", "idle"); }
   $("#b-step").disabled = runner.done || runner.blocked || (runner.running && !runner.paused);
+  refreshPhone();
 }
 $("#b-play").onclick = () => { if (runner.done || runner.blocked) { resetRun(); play(); } else play(); };
 $("#b-step").onclick = () => play(true);
@@ -1673,7 +2186,7 @@ $("#prod-list").innerHTML = PRODUCTS.map(p => `<option value="${esc(p.name)}"></
 /* ============================================================
    8. Arranque
    ============================================================ */
-setPlan(plan); buildGraph(); renderLegend(); renderPhases(null); renderDocs(); renderAgent(null); syncControls(); updateStats();
+setPlan(plan); buildGraph(); renderPhone(); renderLegend(); renderPhases(null); renderDocs(); renderAgent(null); syncControls(); updateStats();
 resize(); requestAnimationFrame(frame);
 setTimeout(() => fitView(false), 2600);
 setTimeout(() => { if (!ctx) play(); }, 1600);

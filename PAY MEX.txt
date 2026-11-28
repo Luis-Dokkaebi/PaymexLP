@@ -28,3 +28,23 @@ INSTRUCCIONES
 11. Botones de información también para los 10 agentes de PAY MEX: Liverpool (cliente),
     IA1, IA1.1, IA2, IA2.1, IA3, IA3.3, IA Proveedores, Exchange MX y Proveedor HK.
 12. Publicar en Vercel y compartir el enlace.
+
+ACTUALIZACIÓN · CELULAR INTERACTIVO
+
+13. Un celular interactivo (simulado) reemplaza el panel derecho de bitácora/expediente.
+    El grafo ocupa todo el ancho y el celular flota a la derecha mientras los agentes se mueven.
+    Se minimiza con "–" y se reabre con la pastilla "PAY MEX n/8".
+14. Pestañas del celular:
+    - Mi pedido: seguimiento del pedido (PO, monto MXN, stablecoin, avance n/8 por fase).
+    - Agenda de pedidos y entregas: fechas estimadas y pedidos anteriores; abre la agenda anual
+      de lotes por tipo de importación y mes, con filtros (Todas, En tránsito, Pagadas,
+      Completadas), buscador por lote/contenedor/hash y el pedido en vivo marcado.
+    - Mi empresa: datos de Liverpool; abre el tablero "Operaciones Internacionales · Flujo de
+      Despacho" con despachos totales, retenidos, en tránsito, eficiencia, colaboradoras que más
+      usan PAY MEX, trámites por puerto/origen, KPI de cumplimiento, ventas semanales y margen,
+      pedidos por estado en Hong Kong y tabla de operaciones.
+    - Pagar: "Pago en curso" en vivo con avance, reloj, pausa, reinicio, velocidad (según plan),
+      fase actual, actividad de los agentes y documentos del expediente que se van adjuntando.
+15. Al tocar un nodo del grafo se abre su ficha explicativa (ya no hay panel derecho).
+16. Todo es simulado para presentación a inversionistas: no hay conexión con sistemas de
+    Liverpool ni movimientos de dinero reales. Nombres de colaboradoras ficticios.
