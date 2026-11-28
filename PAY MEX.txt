@@ -1,0 +1,30 @@
+PAY MEX
+
+Consola del enjambre de 33 agentes para Liverpool (El Puerto de Liverpool, S.A.B. de C.V.).
+Página: app/index.html. Operación simulada, sin validez legal ni fiscal.
+
+INSTRUCCIONES
+
+1. Página igual a stable (Paymexbtc Core), con el mismo grafo, bitácora, expediente,
+   ficha de agente, aprendizaje y rail de fases.
+2. No se muestran los escenarios rápidos ni el formulario del pedido: solo el grafo
+   y el panel de bitácora / expediente / agente / aprendizaje, como en el video.
+3. Cliente: Liverpool. Cada corrida genera otro pedido de Liverpool (mercancía, montos,
+   red, wallet, proveedor en Hong Kong y eventos de control).
+4. La velocidad depende del plan del cliente:
+   - Pro: mucho más lento, velocidad fija de 0.3x, sin control de velocidad.
+   - Premium: control de velocidad hasta 3x.
+   - VIP: control de velocidad hasta 4.5x.
+   - Socios: control de velocidad hasta 6x.
+   El plan se elige en el encabezado o con la URL: ?plan=pro | premium | vip | socios.
+5. Botón flotante (i) en cada uno de los 33 agentes (AG-01 a AG-33).
+6. Ficha explicativa individual al hacer clic en el botón (i).
+7. La ficha muestra función, entradas, procesos y resultados de cada agente.
+8. Conexiones con agentes anteriores, siguientes, a quién reporta y subagentes.
+9. Explicación dinámica de lo que está haciendo cada agente durante la corrida
+   (se actualiza en vivo mientras la ficha está abierta).
+10. Historial (eventos de la corrida actual y acumulado por navegador), permisos,
+    evidencias (documentos con SHA-256) y nivel de autonomía (1 a 5).
+11. Botones de información también para los 10 agentes de PAY MEX: Liverpool (cliente),
+    IA1, IA1.1, IA2, IA2.1, IA3, IA3.3, IA Proveedores, Exchange MX y Proveedor HK.
+12. Publicar en Vercel y compartir el enlace.
