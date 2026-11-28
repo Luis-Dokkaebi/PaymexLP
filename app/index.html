@@ -267,7 +267,7 @@ td.num, th.num { text-align: right; }
 @media (max-width: 760px) { .ficha .cols, .ficha .perm { grid-template-columns: minmax(0, 1fr); } .ficha .conn { grid-template-columns: minmax(0, 1fr); } }
 /* Celular del cliente (simulado) sobre el grafo */
 .phone { --p-bg: #ffffff; --p-fg: #16151a; --p-mut: #6b6878; --p-line: #e6e4ec; --p-soft: #f4f3f7; --p-ok: #0f7a3a; --p-acc: #5b3fd6;
-  position: absolute; right: 14px; bottom: 84px; width: 272px; height: min(580px, calc(100% - 170px)); min-height: 360px; border-radius: 38px; background: #0d0c10; padding: 9px; box-shadow: 0 0 0 1.5px #3a3844, 0 18px 50px rgb(0 0 0 / 0.55); z-index: 3; }
+  position: absolute; right: 14px; top: 12px; width: 272px; height: 580px; transform-origin: top right; border-radius: 38px; background: #0d0c10; padding: 9px; box-shadow: 0 0 0 1.5px #3a3844, 0 18px 50px rgb(0 0 0 / 0.55); z-index: 3; }
 .ph-screen { height: 100%; border-radius: 30px; background: var(--p-bg); color: var(--p-fg); display: flex; flex-direction: column; overflow: hidden; font-family: var(--f-body); }
 .ph-status { display: flex; align-items: center; justify-content: space-between; padding: 9px 18px 4px; font-size: 12px; font-weight: 600; position: relative; }
 .ph-notch { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: 86px; height: 22px; border-radius: 12px; background: #0d0c10; }
@@ -317,7 +317,7 @@ td.num, th.num { text-align: right; }
 .ph-tabs button[aria-pressed="true"] { color: var(--p-fg); background: var(--p-soft); font-weight: 600; }
 .ph-pill { position: absolute; right: 14px; bottom: 84px; z-index: 3; border-radius: 999px; border: 1px solid var(--line); background: #ffffff; color: #16151a; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; box-shadow: 0 6px 20px rgb(0 0 0 / 0.4); }
 .ph-pill span { font-family: var(--f-mono); font-weight: 500; color: #0f7a3a; }
-@media (max-width: 760px) { .phone { right: 8px; bottom: 8px; width: 240px; height: calc(100% - 16px); min-height: 0; } .ph-pill { bottom: 10px; right: 8px; } }
+@media (max-width: 760px) { .phone { right: 8px; } .ph-pill { bottom: 10px; right: 8px; } }
 
 /* Tablero "Mi empresa" (claro, como la app del cliente) */
 #emp .box { --e-bg: #f5f5f8; --e-card: #ffffff; --e-fg: #191919; --e-mut: #666666; --e-line: #e3e2ea;
@@ -947,6 +947,7 @@ function toWorld(sx, sy) { return [(sx - G.cam.x) / G.cam.k, (sy - G.cam.y) / G.
 function resize() {
   const r = cv.getBoundingClientRect(); G.dpr = Math.min(2, devicePixelRatio || 1);
   const first = !G.w; G.w = r.width; G.h = r.height; cv.width = Math.round(r.width * G.dpr); cv.height = Math.round(r.height * G.dpr);
+  if (typeof layoutPhone === "function") layoutPhone();
   if (first) fitView(true); else if (G.autoFit) fitView(false);
 }
 function fitView(instant) {
@@ -956,7 +957,7 @@ function fitView(instant) {
   const toolsH = $(".gtools").offsetHeight; $(".graph").style.setProperty("--cap-top", toolsH + 18 + "px");
   const capH = innerWidth <= 760 ? 0 : 52; // #caption aparece y desaparece; se reserva alto fijo
   const side = 40, top = toolsH + capH + 26, bot = Math.max($("#legend").offsetHeight, $(".zoom").offsetHeight) + 24 + (innerWidth <= 760 ? 64 : 0); // en móvil #caption va abajo
-  const phn = $("#phone"), rp = phn && !phn.hidden && innerWidth > 760 ? phn.offsetWidth + 28 : 0; // el celular tapa la derecha
+  const phn = $("#phone"), rp = phn && !phn.hidden && innerWidth > 760 ? phn.getBoundingClientRect().width + 28 : 0; // el celular tapa la derecha
   const k = Math.min((G.w - side * 2 - rp) / (x1 - x0 || 1), (G.h - top - bot) / (y1 - y0 || 1), 1.5);
   const target = { k, x: (G.w - rp) / 2 - (x0 + x1) / 2 * k, y: top + (G.h - top - bot) / 2 - (y0 + y1) / 2 * k };
   if (instant) Object.assign(G.cam, target); else G.camTarget = target;
@@ -1875,9 +1876,22 @@ function phEmpresa() {
     <div class="ph-card"><dl class="ph-kv"><dt>Razón social</dt><dd>${esc(i.rs)}</dd><dt>RFC</dt><dd class="ph-mono">${esc(i.rfc)}</dd><dt>Rep. legal</dt><dd>${esc(i.rep)}</dd><dt>KYB</dt><dd>${kyb}</dd><dt>Sanciones</dt><dd>${st("AG-23") === "warn" ? "Homonimia descartada" : st("AG-23") === "done" ? "Sin coincidencias" : "Pendiente"}</dd><dt>Línea operativa</dt><dd>${MXN.format(ctx && ctx.d.line ? ctx.d.line : L.ag08.line)}</dd><dt>Plan PAY MEX</dt><dd>${PLANS[plan].name} · ${speed().toFixed(1)}×</dd><dt>Agentes activos</dt><dd>${act}/33</dd></dl></div>
     <button type="button" class="ph-btn" data-ph-act="empresa">Ver tablero de operaciones</button>`;
 }
+// El celular conserva su proporción real (272×580) y se escala completo para caber en el lienzo.
+function layoutPhone() {
+  const ph = $("#phone"); if (!ph || ph.hidden) return;
+  const gr = $(".graph").getBoundingClientRect(), W = 272, H = 580, mob = innerWidth <= 760, bot = 10;
+  let right = 0; $$(".gtools .row > *").forEach(el => { const r = el.getBoundingClientRect(); if (r.width) right = Math.max(right, r.right - gr.left); });
+  let top = 12, sc = Math.min(1, (gr.height - top - bot) / H);
+  if (gr.width - right - 24 < W * sc) { top = $(".gtools").offsetHeight + 14; sc = Math.min(1, (gr.height - top - bot) / H); } // no tapar la barra de herramientas
+  sc = Math.max(mob ? 0.45 : 0.5, sc);
+  ph.style.top = top + "px"; ph.style.transform = sc < 1 ? `scale(${sc.toFixed(3)})` : "";
+  $(".zoom").style.right = Math.round(W * sc + 26) + "px"; // zoom y conteo pasan a la izquierda del celular
+  $("#legend").style.maxWidth = `calc(100% - ${Math.round(W * sc + 26 + 240)}px)`;
+}
 function renderPhone() {
   phRaf = 0;
-  $("#phone").hidden = phMin; $("#ph-pill").hidden = !phMin; $("#ph-pill-n").textContent = `${phDone()}/8`; $("#ph-plan").textContent = PLANS[plan].name;
+  const wasHidden = $("#phone").hidden;
+  $("#phone").hidden = phMin; if (wasHidden && !phMin) layoutPhone(); if (phMin) { $(".zoom").style.right = ""; $("#legend").style.maxWidth = ""; } $("#ph-pill").hidden = !phMin; $("#ph-pill-n").textContent = `${phDone()}/8`; $("#ph-plan").textContent = PLANS[plan].name;
   if (phMin) return;
   $$(".ph-tabs [data-ph]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ph === phView));
   const body = $("#ph-body"), st = body.scrollTop, keep = body.dataset.v === phView;
