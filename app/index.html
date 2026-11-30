@@ -936,48 +936,63 @@ function nodeR(n) { return baseR(n) * Math.max(0.42, Math.min(1.3, 0.3 + 0.7 * G
 function physics() { /* disposición fija por columnas: sin simulación de fuerzas */ }
 const LABEL_W = 150;
 
-// Cerebro neuronal: se dibuja una vez en un lienzo aparte y se reutiliza en cada cuadro.
-let BRAIN = null;
-function buildBrain() {
-  const W = 900, H = 620, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), rnd = mulberry32(20261130);
-  const main = new Path2D(), cx = 430, cy = 270, rx = 385, ry = 232;
-  for (let i = 0; i <= 240; i++) {
-    const a = i / 240 * Math.PI * 2, bump = 1 + 0.03 * Math.sin(a * 13) + 0.018 * Math.sin(a * 29 + 1);
-    const flat = Math.sin(a) > 0 ? 0.8 + 0.2 * Math.max(0, -Math.cos(a)) : 1;
-    const px = cx + Math.cos(a) * rx * bump, py = cy + Math.sin(a) * ry * bump * flat; i ? main.lineTo(px, py) : main.moveTo(px, py);
-  }
-  main.closePath();
-  const cereb = new Path2D(); cereb.ellipse(655, 455, 150, 92, -0.22, 0, Math.PI * 2);
-  const stem = new Path2D(); stem.moveTo(470, 430); stem.quadraticCurveTo(515, 540, 492, 612); stem.lineTo(552, 612); stem.quadraticCurveTo(562, 520, 600, 440); stem.closePath();
-  const inside = (px, py) => x.isPointInPath(main, px, py) || x.isPointInPath(cereb, px, py) || x.isPointInPath(stem, px, py);
-  const gr = x.createRadialGradient(cx, cy, 30, cx, cy, 440); gr.addColorStop(0, "rgba(255,80,115,0.62)"); gr.addColorStop(0.6, "rgba(200,30,70,0.38)"); gr.addColorStop(1, "rgba(120,12,45,0.3)");
-  x.save(); x.fillStyle = gr; x.fill(main); x.fill(cereb); x.fill(stem);
-  const clip = new Path2D(); clip.addPath(main); clip.addPath(cereb); clip.addPath(stem); x.clip(clip);
-  x.lineCap = "round";
-  for (let i = 0; i < 190; i++) { // circunvoluciones
-    const sx = 40 + rnd() * 820, sy = 30 + rnd() * 570, a = rnd() * Math.PI * 2, l = 40 + rnd() * 90;
-    x.strokeStyle = `rgba(255,${100 + rnd() * 70 | 0},${120 + rnd() * 50 | 0},${0.28 + rnd() * 0.3})`; x.lineWidth = 1.5 + rnd() * 2.5;
-    x.beginPath(); x.moveTo(sx, sy); x.quadraticCurveTo(sx + Math.cos(a + 1.3) * l, sy + Math.sin(a + 1.3) * l, sx + Math.cos(a) * l, sy + Math.sin(a) * l); x.stroke();
-  }
-  const pts = []; while (pts.length < 150) { const px = 30 + rnd() * 840, py = 20 + rnd() * 590; if (inside(px, py)) pts.push([px, py]); }
-  x.lineWidth = 0.8; x.strokeStyle = "rgba(255,170,185,0.3)";
-  for (const p of pts) { // red neuronal: cada punto con sus 2 vecinos más cercanos
-    const nb = pts.filter(q => q !== p).sort((a, b) => (a[0] - p[0]) ** 2 + (a[1] - p[1]) ** 2 - (b[0] - p[0]) ** 2 - (b[1] - p[1]) ** 2).slice(0, 2);
-    for (const q of nb) { x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); }
-  }
-  x.restore();
-  x.save(); x.shadowColor = "rgba(255,90,120,0.9)"; x.shadowBlur = 24; x.strokeStyle = "rgba(255,125,150,0.75)"; x.lineWidth = 3; x.stroke(main); x.stroke(cereb); x.lineWidth = 2; x.stroke(stem); x.restore();
-  for (const p of pts) { x.fillStyle = "rgba(255,210,220,0.85)"; x.beginPath(); x.arc(p[0], p[1], 1.6, 0, 7); x.fill(); }
-  BRAIN = { c, W, H, pts: pts.filter((_, i) => i % 3 === 0) };
+// Cerebro 3D: superficie punteada (hemisferios con circunvoluciones, cerebelo y tallo) con sombreado de luz,
+// ocultación de caras traseras y borde luminoso; gira con perspectiva. Encima, una red neuronal con impulsos.
+let BRAIN3 = null;
+function dotSprite(inner, outer) {
+  const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, inner); gr.addColorStop(0.35, outer); gr.addColorStop(1, "rgba(255,40,90,0)"); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return c;
+}
+const BRAIN_SHADES = ["#4a0d22", "#6e1531", "#951f44", "#bb2d58", "#dc416e", "#f05f88", "#fb83a1", "#ffaec0", "#ffdde5"];
+function buildBrain3D() {
+  const rnd = mulberry32(20261130), P = [], N = [];
+  const sph = () => { const u = rnd() * 2 - 1, th = rnd() * 6.2832, r = Math.sqrt(1 - u * u); return [r * Math.cos(th), u, r * Math.sin(th)]; };
+  // relieve de circunvoluciones: crestas (gyri) y surcos (sulci)
+  const fold = (x, y, z) => Math.sin(8.5 * x + 2.6 * Math.sin(5 * y) + 3 * z) * Math.cos(9.5 * y + 2.2 * Math.sin(4 * x)) * 0.6 + Math.sin(17 * x * 0.7 + 13 * y + 6 * z) * 0.4;
+  const add = (cx, cy, cz, a, b, c, d, amp, flatBottom) => {
+    const r = fold(d[0], d[1], d[2] + cz), f = 1 + amp * r, fl = flatBottom && d[1] > 0 ? 0.74 : 1;
+    let nx = d[0] / a, ny = d[1] / (b * fl), nz = d[2] / c; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+    P.push([cx + d[0] * a * f, cy + d[1] * b * fl * f, cz + d[2] * c * f, nx, ny, nz, (r + 1) / 2]);
+  };
+  for (let i = 0; i < 11000; i++) { const h = i % 2 ? 1 : -1, d = sph(); add(0, -0.06, h * 0.44, 1.02, 0.74, 0.48, d, 0.07, true); } // hemisferios
+  for (let i = 0; i < 2200; i++) { const d = sph(); const s = Math.sin(44 * d[1]); P.push([0.6 + d[0] * 0.36, 0.5 + d[1] * 0.21 * (1 + 0.05 * s), d[2] * 0.6, d[0], d[1], d[2], (s + 1) / 2]); } // cerebelo
+  for (let i = 0; i < 700; i++) { const t = rnd(), a = rnd() * 6.2832, r = 0.1 + 0.03 * (1 - t); P.push([0.2 + 0.1 * t + Math.cos(a) * r, 0.42 + 0.62 * t, Math.sin(a) * r, Math.cos(a), 0, Math.sin(a), 0.5]); } // tallo
+  for (let i = 0; i < 110; i++) { const [dx, dy, dz] = sph(), q = Math.cbrt(rnd()) * 0.9; N.push([dx * q, dy * q * 0.66 - 0.06, dz * q * 0.9]); }
+  const pairs = [];
+  N.forEach((p, i) => N.map((q, j) => [j, (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2]).filter(([j]) => j > i).sort((a, b) => a[1] - b[1]).slice(0, 2).forEach(([j]) => pairs.push([i, j])));
+  BRAIN3 = { P, N, pairs, rim: dotSprite("rgba(255,225,235,1)", "rgba(255,80,120,0.7)"), hot: dotSprite("rgba(255,255,255,1)", "rgba(120,240,255,0.9)") };
 }
 function drawBrain(t, dim) {
-  if (!BRAIN) buildBrain(); const b = G.brain, k = G.cam.k, br = reduceMotion ? 0 : Math.sin(t / 1100);
-  const w = b.w * k * (1 + br * 0.012), h = w * BRAIN.H / BRAIN.W, [cx, cy] = [b.x * k + G.cam.x, b.y * k + G.cam.y], x0 = cx - w / 2, y0 = cy - h * 0.46;
-  g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = (dim ? 0.3 : 0.74) + br * 0.1; g.drawImage(BRAIN.c, x0, y0, w, h); g.globalCompositeOperation = "source-over";
-  if (!reduceMotion) for (let i = 0; i < BRAIN.pts.length; i++) { // destellos
-    const p = BRAIN.pts[i], a = (Math.sin(t / 380 + i * 1.7) + 1) / 2; if (a < 0.55) continue;
-    const px = x0 + p[0] / BRAIN.W * w, py = y0 + p[1] / BRAIN.H * h;
-    g.globalAlpha = (dim ? 0.3 : 1) * (a - 0.55) * 2.2; g.fillStyle = "#ffe3ea"; g.shadowColor = "#ff6b8b"; g.shadowBlur = 12; g.beginPath(); g.arc(px, py, 2.2, 0, 7); g.fill();
+  if (!BRAIN3) buildBrain3D(); const B = BRAIN3, b = G.brain, k = G.cam.k, br = reduceMotion ? 0 : Math.sin(t / 1100);
+  const cx = b.x * k + G.cam.x, cy = b.y * k + G.cam.y, S = b.w * k / 2.45 * (1 + br * 0.012);
+  const yaw = -0.5 + (reduceMotion ? 0 : Math.sin(t / 5200) * 0.62), pitch = 0.2 + (reduceMotion ? 0 : Math.sin(t / 7300) * 0.08);
+  const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const rot = (x, y, z) => { const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; };
+  const proj = p => { const [x, y, z] = rot(p[0], p[1], p[2]), s = 3.4 / (3.4 + z); return [cx + x * S * s, cy + y * S * s, z, s]; };
+  const A = dim ? 0.32 : 1, L = [-0.45, -0.65, -0.6], ll = Math.hypot(...L); L[0] /= ll; L[1] /= ll; L[2] /= ll;
+  g.save();
+  const halo = g.createRadialGradient(cx, cy, S * 0.2, cx, cy, S * 1.4); halo.addColorStop(0, `rgba(255,50,95,${0.26 * A})`); halo.addColorStop(1, "rgba(255,50,95,0)");
+  g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, S * 1.4, 0, 7); g.fill();
+  // superficie sombreada: solo caras visibles, agrupadas por tono para dibujar rápido
+  const paths = BRAIN_SHADES.map(() => new Path2D()), rims = [], px = Math.max(1.5, S / 115);
+  for (const p of B.P) {
+    const n = rot(p[3], p[4], p[5]); if (n[2] > 0.12) continue; // cara trasera
+    const [x, y, z, s] = proj(p), diff = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
+    const shade = Math.max(0, Math.min(0.999, 0.22 + 0.62 * diff + 0.5 * (p[6] - 0.5)));
+    const sz = px * s * (0.9 + 0.6 * shade); paths[Math.floor(shade * BRAIN_SHADES.length)].rect(x - sz / 2, y - sz / 2, sz, sz);
+    if (n[2] > -0.28 && (p[6] > 0.45)) rims.push([x, y, s]);
+  }
+  g.globalAlpha = A * 0.95; BRAIN_SHADES.forEach((c, i) => { g.fillStyle = c; g.fill(paths[i]); });
+  g.globalCompositeOperation = "lighter";
+  // borde luminoso tipo holograma
+  const rz = px * 4.2; g.globalAlpha = A * (0.3 + br * 0.1); for (const [x, y, s] of rims) g.drawImage(B.rim, x - rz * s / 2, y - rz * s / 2, rz * s, rz * s);
+  // red neuronal e impulsos
+  const NP = B.N.map(proj); g.globalAlpha = A * 0.5; g.strokeStyle = "rgba(255,170,195,0.55)"; g.lineWidth = 0.8; g.beginPath();
+  for (const [i, j] of B.pairs) { if (NP[i][2] > 0.3 && NP[j][2] > 0.3) continue; g.moveTo(NP[i][0], NP[i][1]); g.lineTo(NP[j][0], NP[j][1]); } g.stroke();
+  if (!reduceMotion) for (let i = 0; i < 18; i++) {
+    const ph = t / 1500 + i * 0.37, [a, c] = B.pairs[(Math.floor(ph) * 7 + i * 13) % B.pairs.length], u = ph % 1;
+    const p = NP[a], q = NP[c], x = p[0] + (q[0] - p[0]) * u, y = p[1] + (q[1] - p[1]) * u, sz = px * 9;
+    g.globalAlpha = A * Math.sin(u * Math.PI); g.drawImage(B.hot, x - sz / 2, y - sz / 2, sz, sz);
   }
   g.restore();
   // Logo al centro del cerebro
@@ -1080,7 +1095,9 @@ function draw(t) {
     if (showLabels) {
       g.font = `${n.orch ? 500 : 400} ${fsL.toFixed(1)}px "IBM Plex Sans", system-ui, sans-serif`; g.textAlign = "left";
       g.fillStyle = alive || focus === n.id ? hexToRgba(C.fg, 0.96) : hexToRgba("#c3cbe0", 0.78);
-      g.fillText(trunc(n.short, 19), x + r + 7, y + 0.5);
+      const lt = trunc(n.short, 19), tw = g.measureText(lt).width, fc = g.fillStyle; // fondo para leer sobre el cerebro
+      g.fillStyle = "rgba(8,13,26,0.62)"; g.beginPath(); g.roundRect(x + r + 4, y - fsL * 0.75, tw + 7, fsL * 1.5, 3); g.fill(); g.fillStyle = fc;
+      g.fillText(lt, x + r + 7, y + 0.5);
     }
     g.globalAlpha = 1;
   }

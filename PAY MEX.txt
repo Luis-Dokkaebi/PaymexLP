@@ -58,3 +58,6 @@ ACTUALIZACIÓN · GRAFO DIRIGIDO DE DEPENDENCIAS
 19. Tarjetas de indicadores: Nodos activos, Eficiencia del flujo e Integridad de datos.
 20. Animación: los nodos flotan, el cerebro respira y destella, y partículas recorren las
     conexiones (brillantes en las activas, tenues en las demás). El celular se mantiene.
+21. Cerebro tridimensional: superficie con circunvoluciones, hemisferios, cerebelo y tallo,
+    sombreado por luz, borde luminoso y giro lento en perspectiva; red neuronal con impulsos.
+    Las etiquetas de los nodos llevan fondo oscuro para leerse sobre el cerebro.
