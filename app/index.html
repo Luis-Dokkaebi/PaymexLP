@@ -84,7 +84,12 @@ legend { font-family: var(--f-display); font-size: 12px; letter-spacing: 0.07em;
 .hint { color: var(--muted); font-size: 11.5px; margin: 0; }
 
 /* Graph */
-.graph { position: relative; overflow: hidden; background: radial-gradient(circle at 50% 45%, var(--graph-glow) 0%, var(--bg) 70%); }
+.graph { position: relative; overflow: hidden; background: radial-gradient(ellipse at 52% 48%, #15213d 0%, #0b1222 62%, #080d19 100%); border-color: #1c2740; }
+.gstats { position: absolute; left: 10px; bottom: var(--gs-bottom, 64px); display: grid; gap: 8px; width: 158px; z-index: 2; pointer-events: none; }
+.gstat { background: rgb(13 20 38 / 0.82); border: 1px solid #24314f; border-radius: 8px; padding: 9px 12px; display: grid; gap: 1px; }
+.gstat span { font-size: 12px; color: #a9b6d3; }
+.gstat b { font: 600 24px var(--f-display); color: #eef3ff; font-variant-numeric: tabular-nums; line-height: 1.15; }
+@media (max-width: 760px) { .gstats { display: none; } }
 .graph canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .graph canvas.dragging { cursor: grabbing; }
 .gtools { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; }
@@ -550,6 +555,7 @@ td.num, th.num { text-align: right; }
           </div>
         </div>
       </div>
+      <div class="gstats" id="gstats" aria-live="polite"><div class="gstat"><span>Nodos activos:</span><b id="gs-nodes">0</b></div><div class="gstat"><span>Eficiencia del flujo:</span><b id="gs-eff">—</b></div><div class="gstat"><span>Integridad de datos:</span><b id="gs-int">En espera</b></div></div>
       <div class="caption" id="caption" hidden></div>
       <div class="legend" id="legend"></div>
       <div class="zoom">
@@ -899,67 +905,211 @@ function buildGraph() {
   seedLayout(false);
   buildInfoButtons();
 }
-// Siembra la disposición: los 5 equipos toman lugares al azar alrededor del coordinador, con giro y espejo aleatorios.
-function seedLayout(shuffle) {
-  const slots = [[-1, -0.9], [-1.25, 0.35], [0.2, 1.1], [1.25, 0.25], [0.35, -1.15]];
-  const order = ["gov", "onb", "tes", "liq", "sen"];
-  if (shuffle) for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
-  const centers = { ia: [-0.05, 0.05], act: [0, 0] }; order.forEach((gname, i) => centers[gname] = slots[i]);
-  const th = shuffle ? rand(-0.5, 0.5) : 0, flip = shuffle && Math.random() < 0.5 ? -1 : 1, cs = Math.cos(th), sn = Math.sin(th);
-  for (const n of G.nodes) {
-    let [cx, cy] = centers[n.group];
-    if (n.id === "AG-33") { cx = 0; cy = -0.25; }
-    if (n.id === "CLIENTE") { cx = -1.9; cy = -0.1; }
-    if (n.id === "EXCH") { cx = -0.6; cy = 1.5; }
-    if (n.id === "PROV") { cx = 1.9; cy = 0.9; }
-    cx *= flip; const rx = cx * cs - cy * sn, ry = cx * sn + cy * cs;
-    n.x = rx * 300 + rand(-60, 60); n.y = ry * 250 + rand(-60, 60); n.vx = n.vy = 0;
-  }
-  G.alpha = 1; G.autoFit = true;
+// Disposición en columnas tipo "grafo dirigido de dependencias": cada etapa del flujo es una columna.
+const COLS = [
+  ["Gobierno", ["CLIENTE", "AG-33", "AG-01", "AG-02", "AG-03", "AG-04"]],
+  ["Ingesta · KYB", ["AG-05", "AG-06", "AG-07", "IA1.1", "AG-08"]],
+  ["Tesorería", ["AG-09", "IA1", "EXCH", "AG-10", "AG-11", "AG-12", "AG-13", "AG-14"]],
+  ["Liquidación", ["AG-15", "AG-16", "AG-17", "AG-18", "AG-19", "AG-20"]],
+  ["Flujo IA · HK", ["IA2", "IA2.1", "PROV", "IA3", "IA3.3", "IA-PROV"]],
+  ["Centinelas", ["AG-21", "AG-22", "AG-23", "AG-24", "AG-25", "AG-26"]],
+  ["Gobernanza", ["AG-27", "AG-28", "AG-29", "AG-30", "AG-31", "AG-32"]],
+];
+const COL_S = 215, COL_H = 640, GAP_COLS = new Set([2, 3, 4]), GAP = 88;
+function seedLayout() {
+  COLS.forEach(([, ids], c) => {
+    const x = c * COL_S, n = ids.length;
+    ids.forEach((id, i) => {
+      const node = G.map[id]; let y;
+      if (GAP_COLS.has(c)) { // hueco al centro para el cerebro y el logo
+        const up = Math.ceil(n / 2), half = COL_H / 2 - GAP;
+        y = i < up ? -COL_H / 2 + (i + 0.5) * half / up : GAP + (i - up + 0.5) * half / (n - up);
+      } else y = -COL_H / 2 + (i + 0.5) * COL_H / n;
+      node.x = x + ((i * 37 + c * 11) % 3 - 1) * 10; node.y = y + (c % 2 ? 18 : -6); node.vx = node.vy = 0;
+    });
+  });
+  G.brain = { x: 3 * COL_S + 30, y: -10, w: 4.3 * COL_S };
+  G.alpha = 0; G.autoFit = true;
 }
-function baseR(n) { return n.id === "AG-33" ? 25 : n.orch ? 20 : n.isAgent ? 15.5 : 14; }
-function nodeR(n) { return baseR(n) * Math.max(0.5, Math.min(1.4, 0.35 + 0.65 * G.cam.k)); }
-function physics() {
-  if (G.alpha < 0.004) return;
-  const ns = G.nodes, a = G.alpha;
-  for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) {
-    const p = ns[i], q = ns[j]; let dx = q.x - p.x, dy = q.y - p.y; let d2 = dx * dx + dy * dy || 1;
-    if (d2 > 360000) continue; const d = Math.sqrt(d2); let f = 7000 / d2 * a;
-    const minD = baseR(p) + baseR(q) + 26; if (d < minD) f += (minD - d) * 0.12; // evita que los círculos se encimen
-    dx /= d; dy /= d; p.vx -= dx * f; p.vy -= dy * f; q.vx += dx * f; q.vy += dy * f;
+function baseR(n) { return n.id === "AG-33" ? 21 : n.orch ? 18.5 : 16; }
+function nodeR(n) { return baseR(n) * Math.max(0.42, Math.min(1.3, 0.3 + 0.7 * G.cam.k)); }
+function physics() { /* disposición fija por columnas: sin simulación de fuerzas */ }
+const LABEL_W = 150;
+
+// Cerebro neuronal: se dibuja una vez en un lienzo aparte y se reutiliza en cada cuadro.
+let BRAIN = null;
+function buildBrain() {
+  const W = 900, H = 620, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), rnd = mulberry32(20261130);
+  const main = new Path2D(), cx = 430, cy = 270, rx = 385, ry = 232;
+  for (let i = 0; i <= 240; i++) {
+    const a = i / 240 * Math.PI * 2, bump = 1 + 0.03 * Math.sin(a * 13) + 0.018 * Math.sin(a * 29 + 1);
+    const flat = Math.sin(a) > 0 ? 0.8 + 0.2 * Math.max(0, -Math.cos(a)) : 1;
+    const px = cx + Math.cos(a) * rx * bump, py = cy + Math.sin(a) * ry * bump * flat; i ? main.lineTo(px, py) : main.moveTo(px, py);
   }
+  main.closePath();
+  const cereb = new Path2D(); cereb.ellipse(655, 455, 150, 92, -0.22, 0, Math.PI * 2);
+  const stem = new Path2D(); stem.moveTo(470, 430); stem.quadraticCurveTo(515, 540, 492, 612); stem.lineTo(552, 612); stem.quadraticCurveTo(562, 520, 600, 440); stem.closePath();
+  const inside = (px, py) => x.isPointInPath(main, px, py) || x.isPointInPath(cereb, px, py) || x.isPointInPath(stem, px, py);
+  const gr = x.createRadialGradient(cx, cy, 30, cx, cy, 440); gr.addColorStop(0, "rgba(255,80,115,0.62)"); gr.addColorStop(0.6, "rgba(200,30,70,0.38)"); gr.addColorStop(1, "rgba(120,12,45,0.3)");
+  x.save(); x.fillStyle = gr; x.fill(main); x.fill(cereb); x.fill(stem);
+  const clip = new Path2D(); clip.addPath(main); clip.addPath(cereb); clip.addPath(stem); x.clip(clip);
+  x.lineCap = "round";
+  for (let i = 0; i < 190; i++) { // circunvoluciones
+    const sx = 40 + rnd() * 820, sy = 30 + rnd() * 570, a = rnd() * Math.PI * 2, l = 40 + rnd() * 90;
+    x.strokeStyle = `rgba(255,${100 + rnd() * 70 | 0},${120 + rnd() * 50 | 0},${0.28 + rnd() * 0.3})`; x.lineWidth = 1.5 + rnd() * 2.5;
+    x.beginPath(); x.moveTo(sx, sy); x.quadraticCurveTo(sx + Math.cos(a + 1.3) * l, sy + Math.sin(a + 1.3) * l, sx + Math.cos(a) * l, sy + Math.sin(a) * l); x.stroke();
+  }
+  const pts = []; while (pts.length < 150) { const px = 30 + rnd() * 840, py = 20 + rnd() * 590; if (inside(px, py)) pts.push([px, py]); }
+  x.lineWidth = 0.8; x.strokeStyle = "rgba(255,170,185,0.3)";
+  for (const p of pts) { // red neuronal: cada punto con sus 2 vecinos más cercanos
+    const nb = pts.filter(q => q !== p).sort((a, b) => (a[0] - p[0]) ** 2 + (a[1] - p[1]) ** 2 - (b[0] - p[0]) ** 2 - (b[1] - p[1]) ** 2).slice(0, 2);
+    for (const q of nb) { x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); }
+  }
+  x.restore();
+  x.save(); x.shadowColor = "rgba(255,90,120,0.9)"; x.shadowBlur = 24; x.strokeStyle = "rgba(255,125,150,0.75)"; x.lineWidth = 3; x.stroke(main); x.stroke(cereb); x.lineWidth = 2; x.stroke(stem); x.restore();
+  for (const p of pts) { x.fillStyle = "rgba(255,210,220,0.85)"; x.beginPath(); x.arc(p[0], p[1], 1.6, 0, 7); x.fill(); }
+  BRAIN = { c, W, H, pts: pts.filter((_, i) => i % 3 === 0) };
+}
+function drawBrain(t, dim) {
+  if (!BRAIN) buildBrain(); const b = G.brain, k = G.cam.k, br = reduceMotion ? 0 : Math.sin(t / 1100);
+  const w = b.w * k * (1 + br * 0.012), h = w * BRAIN.H / BRAIN.W, [cx, cy] = [b.x * k + G.cam.x, b.y * k + G.cam.y], x0 = cx - w / 2, y0 = cy - h * 0.46;
+  g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = (dim ? 0.3 : 0.74) + br * 0.1; g.drawImage(BRAIN.c, x0, y0, w, h); g.globalCompositeOperation = "source-over";
+  if (!reduceMotion) for (let i = 0; i < BRAIN.pts.length; i++) { // destellos
+    const p = BRAIN.pts[i], a = (Math.sin(t / 380 + i * 1.7) + 1) / 2; if (a < 0.55) continue;
+    const px = x0 + p[0] / BRAIN.W * w, py = y0 + p[1] / BRAIN.H * h;
+    g.globalAlpha = (dim ? 0.3 : 1) * (a - 0.55) * 2.2; g.fillStyle = "#ffe3ea"; g.shadowColor = "#ff6b8b"; g.shadowBlur = 12; g.beginPath(); g.arc(px, py, 2.2, 0, 7); g.fill();
+  }
+  g.restore();
+  // Logo al centro del cerebro
+  const s = Math.max(0.32, Math.min(1.25, k)), lw = 290 * s, lh = 66 * s, lx = cx - lw / 2, ly = cy - lh / 2;
+  g.save(); g.globalAlpha = dim ? 0.5 : 1;
+  g.fillStyle = "rgba(9,14,28,0.78)"; g.strokeStyle = `rgba(120,220,255,${0.3 + (br + 1) * 0.2})`; g.lineWidth = 1 + (br + 1) * 0.6; g.beginPath(); g.roundRect(lx, ly, lw, lh, lh / 2); g.fill(); g.stroke();
+  const ic = 46 * s, ix = lx + 12 * s, iy = cy - ic / 2, ig = g.createLinearGradient(ix, iy, ix + ic, iy + ic); ig.addColorStop(0, "#3ff2c4"); ig.addColorStop(1, "#1683a8");
+  g.shadowColor = "#3ff2c4"; g.shadowBlur = 16 * s; g.fillStyle = ig; g.beginPath(); g.roundRect(ix, iy, ic, ic, 12 * s); g.fill(); g.shadowBlur = 0;
+  g.fillStyle = "#06121f"; g.font = `700 ${Math.round(28 * s)}px "Space Grotesk", system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("P", ix + ic / 2, cy + 1);
+  g.fillStyle = "#eaf6ff"; g.font = `600 ${Math.round(30 * s)}px "Space Grotesk", system-ui, sans-serif`; g.textAlign = "left"; g.fillText("Pay Mex", ix + ic + 12 * s, cy + 1);
+  const bx = lx + lw - 12 * s - ic / 2; g.fillStyle = "#1b1f2c"; g.strokeStyle = "#f7931a"; g.lineWidth = 2 * s; g.beginPath(); g.arc(bx, cy, ic / 2, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = "#f7b13a"; g.font = `700 ${Math.round(26 * s)}px system-ui, sans-serif`; g.textAlign = "center"; g.fillText("₿", bx, cy + 1);
+  g.restore();
+}
+// Encabezados de columna y retícula
+function drawColumns(dim) {
+  const k = G.cam.k, top = -COL_H / 2 - 78, bot = COL_H / 2 + 50;
+  g.save(); g.globalAlpha = dim ? 0.5 : 1;
+  g.strokeStyle = "rgba(120,170,230,0.07)"; g.lineWidth = 1;
+  for (let c = 0; c <= COLS.length; c++) { const x = (c * COL_S - COL_S * 0.3) * k + G.cam.x; g.beginPath(); g.moveTo(x, top * k + G.cam.y); g.lineTo(x, bot * k + G.cam.y); g.stroke(); }
+  const hy = (top + 34) * k + G.cam.y; g.beginPath(); g.moveTo((-COL_S * 0.3) * k + G.cam.x, hy); g.lineTo(((COLS.length) * COL_S - COL_S * 0.3) * k + G.cam.x, hy); g.stroke();
+  g.fillStyle = "rgba(170,190,220,0.75)"; g.font = `500 ${Math.max(8, Math.min(13, Math.round(14.5 * k)))}px "IBM Plex Sans", system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  COLS.forEach(([name], c) => g.fillText(name.toUpperCase(), (c * COL_S + COL_S * 0.2) * k + G.cam.x, (top + 16) * k + G.cam.y));
+  g.restore();
+}
+// Arista dirigida: sale y entra en horizontal; si los nodos comparten columna, la curva se abre hacia la izquierda.
+function bez(p, q) {
+  const [x1, y1] = toScreen(p), [x2, y2] = toScreen(q), dx = x2 - x1;
+  if (Math.abs(dx) < 40 * G.cam.k) { const b = -(36 + Math.abs(y2 - y1) * 0.22) * G.cam.k; return [x1, y1, x1 + b, y1, x2 + b, y2, x2, y2]; }
+  const c = dx * 0.5; return [x1, y1, x1 + c, y1, x2 - c, y2, x2, y2];
+}
+function bezPt(b, t) { const u = 1 - t; return [u * u * u * b[0] + 3 * u * u * t * b[2] + 3 * u * t * t * b[4] + t * t * t * b[6], u * u * u * b[1] + 3 * u * u * t * b[3] + 3 * u * t * t * b[5] + t * t * t * b[7]]; }
+function strokeBez(b) { g.beginPath(); g.moveTo(b[0], b[1]); g.bezierCurveTo(b[2], b[3], b[4], b[5], b[6], b[7]); g.stroke(); }
+const DASH = { jer: [], flow: [], vig: [4, 5], coord: [1.5, 4] };
+const trunc = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+function draw(t) {
+  const { w, h, dpr } = G; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const k = G.cam.k; const focus = G.hover || G.sel; const nb = focus ? neighbors(focus) : null;
+  const showLabels = $("#f-labels").checked;
+  drawColumns(!!nb); drawBrain(t, !!nb);
+  // malla 33x33
+  const meshOn = $("#f-mesh").checked || G.meshAuto;
+  G.meshAlpha = reduceMotion ? (meshOn ? 1 : 0) : G.meshAlpha + ((meshOn ? 1 : 0) - G.meshAlpha) * 0.05;
+  if (G.meshAlpha > 0.01) {
+    g.lineWidth = 0.5; g.strokeStyle = hexToRgba(C.accent, 0.05 * G.meshAlpha); g.beginPath();
+    const lim = Math.floor(G.mesh.length * Math.min(1, G.meshProgress ?? 1));
+    for (let i = 0; i < lim; i++) { const [p, q] = G.mesh[i]; const [x1, y1] = toScreen(p), [x2, y2] = toScreen(q); g.moveTo(x1, y1); g.lineTo(x2, y2); }
+    g.stroke();
+  }
+  // aristas curvas con partículas que viajan por las conexiones activas
+  const parts = [];
   for (const e of G.edges) {
-    const p = e.a, q = e.b; const dx = q.x - p.x, dy = q.y - p.y; const d = Math.sqrt(dx * dx + dy * dy) || 1;
-    const L0 = e.kind === "struct" ? 110 : 140; const f = (d - L0) / d * 0.03 * a;
-    p.vx += dx * f; p.vy += dy * f; q.vx -= dx * f; q.vy -= dy * f;
+    if (!G.show[e.cat]) { e.glow *= 0.985; continue; }
+    const b = bez(e.a, e.b);
+    const hot = nb && (e.a.id === focus || e.b.id === focus); const dim = nb && !hot;
+    const gc = GROUPS[e.cat === "vig" ? (e.a.group === "sen" ? e.a : e.b).group : e.a.group].color;
+    let col, lw;
+    if (e.est) { col = hexToRgba(gc, dim ? 0.08 : 0.42 + e.glow * 0.5); lw = 1.3 + e.glow * 1.6; }
+    else { col = hexToRgba(e.cat === "vig" ? gc : C.muted, dim ? 0.04 : e.cat === "vig" ? 0.14 : 0.16); lw = 0.8; }
+    if (hot) { col = e.est ? hexToRgba(gc, 0.95) : hexToRgba(C.edgeHi, 0.55); lw = 1.8; }
+    g.setLineDash(e.est && e.cat !== "vig" ? [] : DASH[e.cat]);
+    if (e.est && !dim) { g.save(); g.shadowColor = gc; g.shadowBlur = 6 + e.glow * 10; g.strokeStyle = col; g.lineWidth = lw; strokeBez(b); g.restore(); }
+    else { g.strokeStyle = col; g.lineWidth = lw; strokeBez(b); }
+    e.seed ??= Math.random();
+    if (!dim && !reduceMotion) { if (e.est) { parts.push([bezPt(b, (t / 2600 + e.seed) % 1), gc, 1]); parts.push([bezPt(b, (t / 2600 + e.seed + 0.5) % 1), gc, 0.7]); } else if (e.seed < 0.6) parts.push([bezPt(b, (t / 5200 + e.seed) % 1), gc, 0.35]); }
+    e.glow *= 0.985;
   }
-  for (const n of ns) {
-    // gravedad según la forma del lienzo: en pantallas anchas el grafo se extiende a lo ancho
-    const ar = G.w && G.h ? G.w / G.h : 1.6; const gx = ar < 1 ? 0.009 : 0.0034 / Math.min(8, 2 * ar ** 3), gy = ar < 1 ? 0.0018 : 0.0042;
-    n.vx -= n.x * gx * a; n.vy -= n.y * gy * a;
-    if (n.fixed) { n.vx = n.vy = 0; continue; }
-    n.vx *= 0.82; n.vy *= 0.82; n.x += n.vx; n.y += n.vy;
+  g.setLineDash([]);
+  for (const [[px, py], c, a] of parts) { g.save(); g.globalAlpha = a; g.shadowColor = c; g.shadowBlur = 10; g.fillStyle = a < 0.5 ? c : "#f2fffb"; g.beginPath(); g.arc(px, py, a < 0.5 ? 1.6 : 2.2, 0, 7); g.fill(); g.restore(); }
+  // pulsos: tramo encendido y paquete que viaja por la curva
+  for (const p of G.pulses) {
+    const b = bez(p.a, p.b), e = easeInOut(p.t), [x, y] = bezPt(b, e);
+    g.strokeStyle = hexToRgba(C.warn, 0.9); g.lineWidth = 2.2; g.beginPath(); g.moveTo(b[0], b[1]);
+    for (let i = 1; i <= 18; i++) { const [sx, sy] = bezPt(b, e * i / 18); g.lineTo(sx, sy); } g.stroke();
+    g.save(); g.shadowColor = C.warn; g.shadowBlur = 18; g.fillStyle = C.warn; g.beginPath(); g.arc(x, y, 4.8, 0, 7); g.fill(); g.restore();
   }
-  G.alpha *= 0.992;
+  // nodos: círculo oscuro con aro de color e identificador; etiqueta a la derecha
+  const fsL = Math.max(8, Math.min(13, 15 * k));
+  for (const n of G.nodes) {
+    const [x, y] = toScreen(n); if (x < -60 || y < -60 || x > w + 200 || y > h + 60) continue;
+    const r = nodeR(n); const col = GROUPS[n.group].color;
+    const dim = nb && !nb.has(n.id); const alive = n.state !== "idle";
+    g.globalAlpha = dim ? 0.22 : 1;
+    const pr = reduceMotion ? 0.5 : (Math.sin(t / 200) + 1) / 2;
+    if (n.state === "active") { g.fillStyle = hexToRgba(col, 0.1 + pr * 0.14); g.beginPath(); g.arc(x, y, r + 9 + pr * 7, 0, 7); g.fill(); }
+    if (reduceMotion) n.flash = 0;
+    if (n.flash > 0) { g.strokeStyle = hexToRgba(col, n.flash); g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 4 + (1 - n.flash) * 18, 0, 7); g.stroke(); n.flash -= 0.02; }
+    g.save(); g.shadowColor = col; g.shadowBlur = alive ? (n.state === "active" ? 24 + pr * 10 : 14) : 6; g.fillStyle = "#0b1324"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore();
+    g.strokeStyle = hexToRgba(col, alive ? 1 : 0.6); g.lineWidth = n.orch ? 2.4 : 1.9; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+    if (n.state === "block") { g.strokeStyle = C.crit; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.stroke(); }
+    else if (n.state === "warn") { g.strokeStyle = C.warn; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.stroke(); }
+    if (n.auto) {
+      g.save(); g.setLineDash([2.5, 3.5]); g.lineDashOffset = reduceMotion ? 0 : -t / 70; g.strokeStyle = hexToRgba(col, alive ? 0.8 : 0.45); g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.stroke(); g.restore();
+      if (r > 8) { g.fillStyle = hexToRgba(col, alive ? 0.95 : 0.55); g.font = `600 ${Math.round(Math.max(10, r * 0.7))}px "IBM Plex Sans", system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("∞", x, y + r + 10); }
+    }
+    if (G.sel === n.id) { g.strokeStyle = C.fg; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r + 2.5, 0, 7); g.stroke(); }
+    const tag = n.isAgent ? n.id.slice(3) : n.tag;
+    const fs = Math.min(r * 0.78, (2 * r - 6) / (tag.length * 0.62));
+    if (fs >= 5) { g.font = `500 ${fs.toFixed(1)}px "IBM Plex Mono", ui-monospace, monospace`; g.fillStyle = hexToRgba(C.fg, alive ? 0.98 : 0.7); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tag, x, y + 0.5); }
+    if (showLabels) {
+      g.font = `${n.orch ? 500 : 400} ${fsL.toFixed(1)}px "IBM Plex Sans", system-ui, sans-serif`; g.textAlign = "left";
+      g.fillStyle = alive || focus === n.id ? hexToRgba(C.fg, 0.96) : hexToRgba("#c3cbe0", 0.78);
+      g.fillText(trunc(n.short, 19), x + r + 7, y + 0.5);
+    }
+    g.globalAlpha = 1;
+  }
+  placeInfoButtons(nb);
 }
-function toScreen(n) { return [n.x * G.cam.k + G.cam.x, n.y * G.cam.k + G.cam.y]; }
+function toScreen(n) { // flotación suave de cada nodo
+  n.ph ??= Math.random() * 6.28; const t = reduceMotion || drag ? 0 : G.t || 0, k = G.cam.k;
+  return [n.x * k + G.cam.x + Math.sin(t / 1700 + n.ph) * 3.5 * k, n.y * k + G.cam.y + Math.cos(t / 1300 + n.ph * 1.3) * 4.5 * k];
+}
 function toWorld(sx, sy) { return [(sx - G.cam.x) / G.cam.k, (sy - G.cam.y) / G.cam.k]; }
 function resize() {
   const r = cv.getBoundingClientRect(); G.dpr = Math.min(2, devicePixelRatio || 1);
   const first = !G.w; G.w = r.width; G.h = r.height; cv.width = Math.round(r.width * G.dpr); cv.height = Math.round(r.height * G.dpr);
   if (typeof layoutPhone === "function") layoutPhone();
+  $("#gstats").hidden = G.w < 1200; // en pantallas chicas el grafo necesita el espacio
   if (first) fitView(true); else if (G.autoFit) fitView(false);
 }
 function fitView(instant) {
   if (!G.w) return; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (const n of G.nodes) { const r = baseR(n); x0 = Math.min(x0, n.x - r); y0 = Math.min(y0, n.y - r - 14); x1 = Math.max(x1, n.x + r); y1 = Math.max(y1, n.y + r + 18); }
+  for (const n of G.nodes) { const r = baseR(n); x0 = Math.min(x0, n.x - r - 30); y0 = Math.min(y0, n.y - r - 14); x1 = Math.max(x1, n.x + r + LABEL_W); y1 = Math.max(y1, n.y + r + 18); }
+  y0 = Math.min(y0, -COL_H / 2 - 78); // fila de encabezados de columna
   // Reserva el alto de la barra de herramientas (arriba) y de leyenda/zoom (abajo) para que no tapen nodos.
   const toolsH = $(".gtools").offsetHeight; $(".graph").style.setProperty("--cap-top", toolsH + 18 + "px");
   const capH = innerWidth <= 760 ? 0 : 52; // #caption aparece y desaparece; se reserva alto fijo
   const side = 40, top = toolsH + capH + 26, bot = Math.max($("#legend").offsetHeight, $(".zoom").offsetHeight) + 24 + (innerWidth <= 760 ? 64 : 0); // en móvil #caption va abajo
   const phn = $("#phone"), rp = phn && !phn.hidden && innerWidth > 760 ? phn.getBoundingClientRect().width + 28 : 0; // el celular tapa la derecha
-  const k = Math.min((G.w - side * 2 - rp) / (x1 - x0 || 1), (G.h - top - bot) / (y1 - y0 || 1), 1.5);
-  const target = { k, x: (G.w - rp) / 2 - (x0 + x1) / 2 * k, y: top + (G.h - top - bot) / 2 - (y0 + y1) / 2 * k };
+  const gs = $("#gstats"), lp = gs && innerWidth > 760 && getComputedStyle(gs).display !== "none" ? gs.offsetWidth + 16 : 0; // tarjetas de indicadores a la izquierda
+  const k = Math.min((G.w - side * 2 - rp - lp) / (x1 - x0 || 1), (G.h - top - bot) / (y1 - y0 || 1), 1.5);
+  const target = { k, x: lp + (G.w - rp - lp) / 2 - (x0 + x1) / 2 * k, y: top + (G.h - top - bot) / 2 - (y0 + y1) / 2 * k };
   if (instant) Object.assign(G.cam, target); else G.camTarget = target;
 }
 function neighbors(id) { const s = new Set([id]); for (const e of G.edges) { if (e.a.id === id) s.add(e.b.id); if (e.b.id === id) s.add(e.a.id); } return s; }
@@ -974,95 +1124,7 @@ function frame(t) {
   if (G.camTarget) { const c = G.cam, T = G.camTarget; c.k += (T.k - c.k) * 0.12; c.x += (T.x - c.x) * 0.12; c.y += (T.y - c.y) * 0.12; if (Math.abs(T.k - c.k) < 0.001) G.camTarget = null; }
   for (const p of G.pulses) { p.t = Math.min(1, p.t + dt / p.dur); }
   G.pulses = G.pulses.filter(p => { if (p.t >= 1) { p.done(); return false; } return true; });
-  draw(t); requestAnimationFrame(frame);
-}
-const DASH = { jer: [], flow: [], vig: [4, 5], coord: [1.5, 4] };
-function draw(t) {
-  const { w, h, dpr } = G; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  const k = G.cam.k; const focus = G.hover || G.sel; const nb = focus ? neighbors(focus) : null;
-  const showLabels = $("#f-labels").checked;
-  // malla 33x33
-  const meshOn = $("#f-mesh").checked || G.meshAuto;
-  G.meshAlpha = reduceMotion ? (meshOn ? 1 : 0) : G.meshAlpha + ((meshOn ? 1 : 0) - G.meshAlpha) * 0.05;
-  if (G.meshAlpha > 0.01) {
-    g.lineWidth = 0.5; g.strokeStyle = hexToRgba(C.accent, 0.045 * G.meshAlpha); g.beginPath();
-    const lim = Math.floor(G.mesh.length * Math.min(1, G.meshProgress ?? 1));
-    for (let i = 0; i < lim; i++) { const [p, q] = G.mesh[i]; const [x1, y1] = toScreen(p), [x2, y2] = toScreen(q); g.moveTo(x1, y1); g.lineTo(x2, y2); }
-    g.stroke();
-  }
-  // aristas
-  for (const e of G.edges) {
-    if (!G.show[e.cat]) { e.glow *= 0.985; continue; }
-    const [x1, y1] = toScreen(e.a), [x2, y2] = toScreen(e.b);
-    const hot = nb && (e.a.id === focus || e.b.id === focus); const dim = nb && !hot;
-    const gc = GROUPS[e.cat === "vig" ? (e.a.group === "sen" ? e.a : e.b).group : e.a.group].color;
-    let col, lw;
-    if (e.est) { col = hexToRgba(gc, dim ? 0.07 : 0.34 + e.glow * 0.6); lw = 1.1 + e.glow * 1.8; }
-    else { col = e.cat === "vig" ? hexToRgba(gc, dim ? 0.04 : 0.16) : hexToRgba(C.muted, dim ? 0.04 : e.cat === "coord" ? 0.26 : 0.17); lw = 0.8; }
-    if (hot) { col = e.est ? hexToRgba(gc, 0.9) : hexToRgba(C.edgeHi, 0.5); lw = 1.5; }
-    g.setLineDash(e.est && e.cat !== "vig" ? [] : DASH[e.cat]);
-    g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-    e.glow *= 0.985;
-  }
-  g.setLineDash([]);
-  // pulsos: línea encendida y un paquete que viaja
-  for (const p of G.pulses) {
-    const [x1, y1] = toScreen(p.a), [x2, y2] = toScreen(p.b); const e = easeInOut(p.t);
-    const x = x1 + (x2 - x1) * e, y = y1 + (y2 - y1) * e;
-    g.strokeStyle = hexToRgba(C.warn, 0.9); g.lineWidth = 2; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x, y); g.stroke();
-    g.save(); g.shadowColor = C.warn; g.shadowBlur = 16; g.fillStyle = C.warn; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); g.restore();
-  }
-  // nodos (las etiquetas se juntan y se dibujan al final, sin solaparse)
-  const labels = [];
-  g.textAlign = "center"; g.textBaseline = "middle";
-  for (const n of G.nodes) {
-    const [x, y] = toScreen(n); if (x < -60 || y < -60 || x > w + 60 || y > h + 60) continue;
-    const r = nodeR(n); const col = GROUPS[n.group].color;
-    const dim = nb && !nb.has(n.id); const alive = n.state !== "idle";
-    g.globalAlpha = dim ? 0.2 : 1;
-    const pr = reduceMotion ? 0.5 : (Math.sin(t / 200) + 1) / 2;
-    if (n.state === "active") { g.fillStyle = hexToRgba(col, 0.1 + pr * 0.12); g.beginPath(); g.arc(x, y, r + 8 + pr * 6, 0, 7); g.fill(); }
-    if (reduceMotion) n.flash = 0;
-    if (n.flash > 0) { g.strokeStyle = hexToRgba(col, n.flash); g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 4 + (1 - n.flash) * 16, 0, 7); g.stroke(); n.flash -= 0.02; }
-    // halo de los nodos vivos
-    if (alive) { g.save(); g.shadowColor = col; g.shadowBlur = n.state === "active" ? 22 + pr * 10 : 12; g.fillStyle = n.fill; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
-    g.fillStyle = n.fill; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-    g.strokeStyle = hexToRgba(col, alive ? 1 : 0.5); g.lineWidth = n.orch ? 2.4 : 1.8; g.stroke();
-    if (n.state === "block") { g.strokeStyle = C.crit; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.stroke(); }
-    else if (n.state === "warn") { g.strokeStyle = C.warn; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.stroke(); }
-    if (n.auto) {
-      g.save(); g.setLineDash([2.5, 3.5]); g.lineDashOffset = reduceMotion ? 0 : -t / 70; g.strokeStyle = hexToRgba(col, alive ? 0.75 : 0.4); g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.stroke(); g.restore();
-      if (r > 8) { g.fillStyle = hexToRgba(col, alive ? 0.95 : 0.55); g.font = `600 ${Math.round(Math.max(10, r * 0.75))}px "IBM Plex Sans", system-ui, sans-serif`; g.fillText("∞", x, y - r - 9); }
-    }
-    if (G.sel === n.id) { g.strokeStyle = C.fg; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r + 2.5, 0, 7); g.stroke(); }
-    // identificador dentro del círculo
-    const fs = Math.min(r * 0.62, (2 * r - 5) / (n.tag.length * 0.6));
-    if (fs >= 5) { g.font = `600 ${fs.toFixed(1)}px "IBM Plex Mono", ui-monospace, monospace`; g.fillStyle = hexToRgba(C.fg, alive ? 0.97 : 0.6); g.fillText(n.tag, x, y + 0.5); }
-    g.globalAlpha = 1;
-    // candidatas a etiqueta bajo el nodo
-    const important = n.orch || n.state === "active" || focus === n.id || (nb && nb.has(n.id)) || !n.isAgent;
-    if (showLabels && !dim && (important || k > 1.15)) {
-      const prio = (focus === n.id || G.sel === n.id ? 8 : 0) + (n.state === "active" ? 4 : 0) + (n.orch ? 2 : 0) + (alive ? 1 : 0) + baseR(n) / 100; // empate: gana el nodo más grande
-      labels.push({ id: n.id, x, y: y + r + (n.auto ? 8 : 5), txt: n.short, orch: n.orch, prio, bright: alive || focus === n.id, sel: focus === n.id });
-    }
-  }
-  placeInfoButtons(nb);
-  drawLabels(labels, G.nodes.map(n => { const [x, y] = toScreen(n); return { id: n.id, x, y, r: nodeR(n) + 2 }; }));
-}
-// Etiquetas por prioridad: se omite la que choca con una ya dibujada.
-function drawLabels(list, circles) {
-  list.sort((a, b) => b.prio - a.prio);
-  const placed = []; g.textAlign = "center"; g.textBaseline = "top";
-  for (const L of list) {
-    g.font = `${L.orch ? 500 : 400} ${L.orch ? 12.5 : 11.5}px "IBM Plex Sans", system-ui, sans-serif`;
-    const tw = g.measureText(L.txt).width; const box = { x0: L.x - tw / 2 - 3, y0: L.y, x1: L.x + tw / 2 + 3, y1: L.y + 16 };
-    if (placed.some(p => box.x0 < p.x1 + 2 && box.x1 > p.x0 - 2 && box.y0 < p.y1 + 1 && box.y1 > p.y0 - 1)) continue;
-    // tampoco se escribe encima de otro nodo (salvo el enfocado, que siempre muestra su nombre)
-    if (!L.sel && circles.some(c => c.id !== L.id && c.x + c.r > box.x0 && c.x - c.r < box.x1 && c.y + c.r > box.y0 && c.y - c.r < box.y1)) continue;
-    placed.push(box);
-    g.fillStyle = hexToRgba(C.bg, 0.6); g.fillRect(box.x0, box.y0, box.x1 - box.x0, 16);
-    g.fillStyle = L.bright ? hexToRgba(C.fg, 0.95) : hexToRgba(C.muted, 0.95); g.fillText(L.txt, L.x, L.y + 1.5);
-  }
+  G.t = t; draw(t); requestAnimationFrame(frame);
 }
 const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 function pulse(a, b, dur) {
@@ -1165,7 +1227,14 @@ function updateStats() {
   $("#st-docs").textContent = ctx ? ctx.docs.length : 0; $("#n-docs").textContent = ctx ? ctx.docs.length : 0;
   $("#g-count").textContent = `${G.nodes.length} nodos · ${G.edges.length} vínculos`;
   $("#st-amount").textContent = ctx && ctx.d.spei ? MXN.format(ctx.d.spei) : "—";
-  refreshPhone(); refreshPanels();
+  updateGraphStats(); refreshPhone(); refreshPanels();
+}
+function updateGraphStats() {
+  const act = G.nodes.filter(n => n.isAgent && n.state !== "idle").length, warns = G.nodes.filter(n => n.state === "warn").length, blocks = G.nodes.filter(n => n.state === "block").length;
+  $("#gs-nodes").textContent = ctx ? `${act}/33` : "33";
+  $("#gs-eff").textContent = ctx ? `${Math.max(0, 100 - warns * 0.8 - blocks * 12 - (runner.done ? 0 : 0.4)).toFixed(1)}%` : "—";
+  $("#gs-int").textContent = !ctx ? "En espera" : runner.blocked ? "Detenida" : runner.done ? (warns ? "Con alertas" : "Óptima") : "Verificando";
+  $(".graph").style.setProperty("--gs-bottom", ($("#legend").offsetHeight + 20) + "px");
 }
 function renderPhases(cur, status) {
   const idx = PHASES.findIndex(p => p[0] === cur);
@@ -1694,7 +1763,7 @@ function placeInfoButtons(nb) {
   for (const n of G.nodes) {
     const b = IB[n.id]; if (!b) continue; const [x, y] = toScreen(n), r = nodeR(n);
     const off = x < -10 || y < -10 || x > G.w + 10 || y > G.h + 10; if (off !== b.hidden) b.hidden = off; if (off) continue;
-    b.style.transform = `translate(${(x + r * 0.8 + 3).toFixed(1)}px,${(y - r * 0.8 - 3).toFixed(1)}px)`;
+    b.style.transform = `translate(${(x - r * 0.8 - 3).toFixed(1)}px,${(y - r * 0.8 - 3).toFixed(1)}px) scale(${Math.max(0.6, Math.min(1, G.cam.k * 1.2)).toFixed(2)})`;
     if (b.dataset.s !== n.state) b.dataset.s = n.state;
     const dim = !!(nb && !nb.has(n.id)); if (b.classList.contains("dim") !== dim) b.classList.toggle("dim", dim);
   }

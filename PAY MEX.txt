@@ -48,3 +48,13 @@ ACTUALIZACIÓN · CELULAR INTERACTIVO
 15. Al tocar un nodo del grafo se abre su ficha explicativa (ya no hay panel derecho).
 16. Todo es simulado para presentación a inversionistas: no hay conexión con sistemas de
     Liverpool ni movimientos de dinero reales. Nombres de colaboradoras ficticios.
+
+ACTUALIZACIÓN · GRAFO DIRIGIDO DE DEPENDENCIAS
+
+17. Los nodos se muestran como grafo dirigido de dependencias por columnas:
+    Gobierno, Ingesta · KYB, Tesorería, Liquidación, Flujo IA · HK, Centinelas y Gobernanza.
+    Cada nodo es un círculo numerado con su nombre a la derecha y conexiones curvas.
+18. Al centro, un cerebro neuronal luminoso con el logo Pay Mex y el símbolo de bitcoin.
+19. Tarjetas de indicadores: Nodos activos, Eficiencia del flujo e Integridad de datos.
+20. Animación: los nodos flotan, el cerebro respira y destella, y partículas recorren las
+    conexiones (brillantes en las activas, tenues en las demás). El celular se mantiene.
